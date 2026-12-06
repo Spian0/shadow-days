@@ -87,17 +87,11 @@ interface FigureProps {
 
 export type MouthStyle = 'open' | 'small'
 
-// 발현 후 몸: 머리와 몸이 하나로 이어진 동글동글한 찹쌀떡 모양, 짧은 팔, 아래로 살짝 나온 발.
-const MOCHI = 'M100 42C152 42 182 80 182 124C182 168 150 199 100 199C50 199 18 168 18 124C18 80 48 42 100 42Z'
-const MOCHI_FEET = ['M66 192C64 204 70 210 79 210S93 204 91 194Z', 'M134 192C136 204 130 210 121 210S107 204 109 194Z']
-const MOCHI_ARM_L = 'M24 138C12 136 6 146 10 153C14 159 24 156 30 150Z'
-const MOCHI_ARM_R = 'M176 138C188 136 194 146 190 153C186 159 176 156 170 150Z'
-
 // 발현 후 얼굴 (원작 풍 배치):
 // 작은 까만 점 눈을 넓게 벌려 얼굴 중심보다 아래에, 하이라이트는 작은 점 하나.
 // 입은 두 눈 사이 조금 아래에 ω 모양 윗입술과 벌린 입, 안에 분홍 혀. 볼터치는 눈 바깥 아래 큰 분홍 타원에 짧은 사선.
-const EYE_Y = 130
-const EYE_DX = 34
+const EYE_Y = 112
+const EYE_DX = 31
 const INK = '#231d1a'
 
 function Face({ closed, mouth = 'small' }: { closed: boolean; mouth?: MouthStyle }) {
@@ -105,9 +99,9 @@ function Face({ closed, mouth = 'small' }: { closed: boolean; mouth?: MouthStyle
   const my = EYE_Y + 9
   return (
     <g>
-      {[100 - EYE_DX - 20, 100 + EYE_DX + 20].map((x) => (
+      {[100 - EYE_DX - 19, 100 + EYE_DX + 19].map((x) => (
         <g key={x}>
-          <ellipse cx={x} cy={EYE_Y + 13} rx="14" ry="9" fill="#f7a9b8" />
+          <ellipse cx={x} cy={EYE_Y + 12} rx="13" ry="8.5" fill="#f7a9b8" />
           <path d={`M${x - 8} ${EYE_Y + 17}l4 -8M${x - 2} ${EYE_Y + 17}l4 -8M${x + 4} ${EYE_Y + 17}l4 -8`} stroke="#e0738a" strokeWidth="1.8" strokeLinecap="round" />
         </g>
       ))}
@@ -140,10 +134,10 @@ function Face({ closed, mouth = 'small' }: { closed: boolean; mouth?: MouthStyle
 /** 부모 SVG 안에 넣을 수 있는 캐릭터 도형 (좌표계 200x220, 발바닥 y≈209, 가로 중심 x=100). */
 export function ShadowFigure({ ears = 'nub', color = '#77767f', earColor = null, glow = null, prop = null, face = false, mouth = 'small' }: FigureProps) {
   const ear = EARS[ears]
-  const parts = face ? [MOCHI, ...MOCHI_FEET, MOCHI_ARM_L, MOCHI_ARM_R] : [BODY, ARM_L, ARM_R]
+  const parts = [BODY, ARM_L, ARM_R]
   const uid = useId()
   // 발현 후에는 선을 조금 가늘게 하고 손으로 그린 듯 살짝 흔들리게 한다
-  const line = face ? 10 : 8
+  const line = face ? 9 : 8
   return (
     <g filter={face ? `url(#wob${uid})` : undefined}>
       {face && (
@@ -183,7 +177,7 @@ export function ShadowFigure({ ears = 'nub', color = '#77767f', earColor = null,
         </>
       )}
       {face && <Face closed={face === 'closed'} mouth={mouth} />}
-      {prop && (face ? <g transform="translate(0 10)"><Prop id={prop} /></g> : <Prop id={prop} />)}
+      {prop && <Prop id={prop} />}
     </g>
   )
 }
