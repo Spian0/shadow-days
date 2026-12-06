@@ -1,0 +1,12 @@
+[
+  { "id": "FD_GRASS_BREAD", "name": "들풀빵", "sourceType": "default", "spotName": "초원 가장자리", "cost": 0, "hunger": 40, "likedMood": 20, "tasteEligible": true, "rare": false, "rumorText": null },
+  { "id": "FD_PLAIN_ONIGIRI", "name": "소박한 주먹밥", "sourceType": "default", "spotName": "초원 쉼터", "cost": 0, "hunger": 40, "likedMood": 20, "tasteEligible": true, "rare": false, "rumorText": null },
+  { "id": "FD_ROCK_RICE", "name": "바위에서 솟은 흰밥", "sourceType": "rumor", "spotName": "초원 동쪽 바위", "cost": 0, "hunger": 50, "likedMood": 28, "tasteEligible": true, "rare": false, "rumorText": "초원 동쪽 납작한 바위에서 따끈한 흰밥이 솟아난대." },
+  { "id": "FD_GIANT_PUDDING", "name": "거대 커스터드 푸딩", "sourceType": "rumor", "spotName": "숲 입구 그늘", "cost": 0, "hunger": 50, "likedMood": 28, "tasteEligible": true, "rare": false, "rumorText": "숲 입구 서늘한 그늘에 거대한 푸딩이 떴다는 소문이 있어." },
+  { "id": "FD_CREAM_BUN", "name": "폭신한 슈크림빵", "sourceType": "rumor", "spotName": "오래된 고목 아래", "cost": 0, "hunger": 50, "likedMood": 28, "tasteEligible": true, "rare": false, "rumorText": "고목 뿌리 근처에서 달콤한 슈크림빵 냄새가 난대." },
+  { "id": "FD_YAKISOBA", "name": "철판 야키소바", "sourceType": "rumor", "spotName": "강가 자갈밭", "cost": 0, "hunger": 50, "likedMood": 28, "tasteEligible": true, "rare": false, "rumorText": "강가 자갈밭 쪽에서 고소한 야키소바가 자주 나온다더라." },
+  { "id": "FD_WARM_SOUP", "name": "모락모락 야채 수프", "sourceType": "rumor", "spotName": "웅덩이 옆 돌샘", "cost": 0, "hunger": 50, "likedMood": 28, "tasteEligible": true, "rare": false, "warm": true, "rumorText": "비 온 뒤 돌샘 옆에 따뜻한 수프가 고여 있대." },
+  { "id": "FD_MELON_PAN", "name": "바삭한 멜론빵", "sourceType": "rumor", "spotName": "바람 부는 언덕", "cost": 0, "hunger": 50, "likedMood": 28, "tasteEligible": true, "rare": false, "rumorText": "언덕 위 벤치 옆에 갓 구운 듯한 멜론빵이 놓여 있대." },
+  { "id": "FD_STAR_CANDY", "name": "반짝이는 별사탕", "sourceType": "rumor", "spotName": "밤안개 초원 끝", "cost": 0, "hunger": 45, "likedMood": 35, "tasteEligible": true, "rare": true, "rumorText": "안개 낀 날 초원 끝에 반짝이는 별사탕이 떨어진대." },
+  { "id": "FD_RAMEN", "name": "라면집 라면", "sourceType": "paid", "spotName": "먹거리 거리", "cost": 650, "hunger": 75, "likedMood": 30, "fixedMood": 30, "callSuccessMood": 40, "tasteEligible": false, "rare": false, "warm": true, "rumorText": null }
+]

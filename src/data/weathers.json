@@ -1,0 +1,6 @@
+[
+  { "id": "WTH_SUNNY", "name": "맑음", "weight": 50, "weedDropAdd": 0.1, "outdoorStaminaMul": 1.0, "outdoorMoodAdd": 0, "stickerBonusMul": 1.0, "huntRewardMul": 1.0, "huntFailAdd": 0, "warmMealMoodMul": 1.0, "moodRecoveryMul": 1.0, "walkRumorAdd": 0.1 },
+  { "id": "WTH_CLOUDY", "name": "흐림", "weight": 25, "weedDropAdd": 0, "outdoorStaminaMul": 1.0, "outdoorMoodAdd": 0, "stickerBonusMul": 1.0, "huntRewardMul": 1.0, "huntFailAdd": 0, "warmMealMoodMul": 1.0, "moodRecoveryMul": 0.9, "walkRumorAdd": 0 },
+  { "id": "WTH_RAINY", "name": "비", "weight": 18, "weedDropAdd": 0, "outdoorStaminaMul": 1.2, "outdoorMoodAdd": -5, "stickerBonusMul": 1.1, "huntRewardMul": 1.0, "huntFailAdd": 0.05, "warmMealMoodMul": 1.2, "moodRecoveryMul": 1.0, "walkRumorAdd": -0.05 },
+  { "id": "WTH_OMINOUS", "name": "붉은 노을 / 안개", "weight": 7, "weedDropAdd": 0.05, "outdoorStaminaMul": 1.0, "outdoorMoodAdd": 0, "stickerBonusMul": 1.0, "huntRewardMul": 1.2, "huntFailAdd": 0.1, "warmMealMoodMul": 1.0, "moodRecoveryMul": 1.0, "walkRumorAdd": 0.15, "ominous": true }
+]

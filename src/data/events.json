@@ -1,0 +1,72 @@
+[
+  { "id": "EV_COZY_01", "category": "cozy", "title": "초원의 스쳐 가는 이웃", "notificationText": "(임시) 풀숲 너머에서 누군가 지나가요.", "graceWindowMinutes": 60,
+    "trigger": { "activities": ["ACT_WEED", "ACT_WALK"], "timeSlots": ["day", "evening"] }, "autoDefaultChoiceId": "B",
+    "choices": [
+      { "id": "A", "label": "조용히 손을 흔든다", "effects": { "mood": 10, "rumorChance": 0.5 }, "failRate": 0 },
+      { "id": "B", "label": "묵묵히 할 일을 한다", "effects": { "trait": { "diligence": 3 } }, "failRate": 0 } ] },
+  { "id": "EV_COZY_02", "category": "cozy", "title": "노동소의 남은 간식", "notificationText": "(임시) 노동소에 간식이 조금 남았대요.", "graceWindowMinutes": 45,
+    "trigger": { "activities": ["ACT_STICKER"], "timeSlots": ["day"] }, "autoDefaultChoiceId": "A",
+    "choices": [
+      { "id": "A", "label": "감사히 받는다", "effects": { "hunger": 15, "mood": 8 }, "failRate": 0 },
+      { "id": "B", "label": "맛있는 곳이 없는지 물어본다", "effects": { "grantRumor": true }, "failRate": 0 } ] },
+  { "id": "EV_COZY_03", "category": "cozy", "title": "맑은 날의 햇볕 낮잠", "notificationText": "(임시) 햇볕이 너무 따뜻해요.", "graceWindowMinutes": 60,
+    "trigger": { "weathers": ["WTH_SUNNY"], "timeSlots": ["day"] }, "autoDefaultChoiceId": "B",
+    "choices": [
+      { "id": "A", "label": "잠깐 눈을 붙인다", "effects": { "stamina": 15, "mood": 10 }, "failRate": 0 },
+      { "id": "B", "label": "계속 일한다", "effects": { "money": 100, "trait": { "diligence": 3 } }, "failRate": 0 } ] },
+  { "id": "EV_REAL_01", "category": "pressure", "title": "급하게 늘어난 스티커 물량", "notificationText": "(임시) 스티커 물량이 갑자기 늘었어요.", "graceWindowMinutes": 45,
+    "trigger": { "activities": ["ACT_STICKER"], "timeSlots": ["day"] }, "autoDefaultChoiceId": "B",
+    "choices": [
+      { "id": "A", "label": "끝까지 해낸다", "effects": { "money": 200, "stamina": -10, "trait": { "diligence": 4 } }, "failRate": 0 },
+      { "id": "B", "label": "무리하지 않는다", "effects": {}, "failRate": 0 } ] },
+  { "id": "EV_REAL_02", "category": "pressure", "title": "라면집 앞의 긴장감", "notificationText": "(임시) 라면집 주문 차례가 다가와요.", "graceWindowMinutes": 45,
+    "trigger": { "activities": ["ACT_EAT_RAMEN"], "timeSlots": ["evening"] }, "autoDefaultChoiceId": "B",
+    "choices": [
+      { "id": "A", "label": "용기 내어 마늘 많이 콜", "effects": { "mood": 15, "trait": { "bravery": 3 } }, "failRate": 0 },
+      { "id": "B", "label": "조용히 기본 주문", "effects": {}, "failRate": 0 } ] },
+  { "id": "EV_REAL_03", "category": "pressure", "title": "갑자기 쏟아진 소나기", "notificationText": "(임시) 갑자기 비가 쏟아져요.", "graceWindowMinutes": 60,
+    "trigger": { "weathers": ["WTH_RAINY"], "outdoorOnly": true }, "autoDefaultChoiceId": "A",
+    "choices": [
+      { "id": "A", "label": "처마 밑에서 비를 피한다", "effects": { "stamina": 5, "rumorChance": 0.3 }, "failRate": 0 },
+      { "id": "B", "label": "비를 맞고 마무리한다", "effects": { "mood": -8, "trait": { "diligence": 3 } }, "failRate": 0 } ] },
+  { "id": "EV_FEAR_01", "category": "fear", "title": "예상보다 큰 괴물", "notificationText": "(임시) 숲 외곽에서 심상치 않은 기척이 느껴져요.", "graceWindowMinutes": 45,
+    "trigger": { "activities": ["ACT_HUNT"], "timeSlots": ["day", "evening"] }, "autoDefaultChoiceId": "B",
+    "choices": [
+      { "id": "A", "label": "정면으로 맞서본다", "effects": { "money": 400, "stamina": -15, "trait": { "bravery": 5 }, "clarity": 4 }, "failRate": 0.35, "failEffects": { "stamina": -20, "mood": -15, "trait": { "bravery": 2 } } },
+      { "id": "B", "label": "재빨리 숲 밖으로 도망친다", "effects": { "stamina": -5, "mood": -5, "trait": { "sensitivity": 4 }, "clarity": 4 }, "failRate": 0 } ] },
+  { "id": "EV_FEAR_02", "category": "fear", "title": "밤안개 속 낯선 시선", "notificationText": "(임시) 밤안개 속에서 무언가 보고 있어요.", "graceWindowMinutes": 60,
+    "trigger": { "timeSlots": ["night"], "requires": "allnight_or_ominous" }, "autoDefaultChoiceId": "B",
+    "choices": [
+      { "id": "A", "label": "가까이 가서 확인한다", "effects": { "grantRumor": true, "rareRumor": true, "trait": { "bravery": 4 } }, "failRate": 0 },
+      { "id": "B", "label": "아지트로 달려간다", "effects": { "trait": { "sensitivity": 4 } }, "failRate": 0 } ] },
+  { "id": "EV_FEAR_03", "category": "fear", "title": "어느 날 변해버린다는 수군거림", "notificationText": "(임시) 어디선가 불길한 소문이 들려요.", "graceWindowMinutes": 60,
+    "trigger": { "requires": "overwork_or_cloudy" }, "autoDefaultChoiceId": "A",
+    "choices": [
+      { "id": "A", "label": "괜히 내 그림자를 살핀다", "effects": { "trait": { "sensitivity": 4 }, "clarity": 4 }, "failRate": 0 },
+      { "id": "B", "label": "무시하고 밥 생각을 한다", "effects": { "trait": { "curiosity": 3 } }, "failRate": 0 } ] },
+  { "id": "EV_SELF_01", "category": "self", "title": "물웅덩이에 비친 윤곽", "notificationText": "(임시) 물웅덩이에 무언가 비쳐요.", "graceWindowMinutes": 120,
+    "trigger": { "onStageEnter": 1 }, "once": true, "autoDefaultChoiceId": "A",
+    "choices": [
+      { "id": "A", "label": "조심스레 귀 윤곽을 만져본다", "effects": { "clarity": 5 }, "failRate": 0 },
+      { "id": "B", "label": "물결을 손으로 흩트린다", "effects": { "trait": { "sensitivity": 3 }, "clarity": 5 }, "failRate": 0 } ] },
+  { "id": "EV_SELF_02", "category": "self", "title": "이름 없는 꿈", "notificationText": "(임시) 이상한 꿈을 꿨어요.", "graceWindowMinutes": 120,
+    "trigger": { "beforeStage": 2 }, "once": true, "autoDefaultChoiceId": "TOP_TRAIT",
+    "choices": [
+      { "id": "LABOR", "label": "풀 냄새와 땀방울", "effects": { "trait": { "diligence": 5 }, "clarity": 5 }, "failRate": 0 },
+      { "id": "ADVENTURE", "label": "숲 너머의 떨림", "effects": { "trait": { "bravery": 5 }, "clarity": 5 }, "failRate": 0 },
+      { "id": "FOOD", "label": "따끈한 한 그릇", "effects": { "trait": { "curiosity": 5 }, "clarity": 5 }, "failRate": 0 },
+      { "id": "REST", "label": "포근한 이불 속", "effects": { "trait": { "sensitivity": 5 }, "clarity": 5 }, "failRate": 0 } ] },
+  { "id": "EV_SELF_03", "category": "self", "title": "반짝이는 별사탕 소문", "notificationText": "(임시) 안개 너머에서 반짝이는 게 보여요.", "graceWindowMinutes": 90,
+    "trigger": { "weathers": ["WTH_OMINOUS"] }, "autoDefaultChoiceId": "A",
+    "choices": [
+      { "id": "A", "label": "소문을 메모한다", "effects": { "grantRumorFoodId": "FD_STAR_CANDY", "trait": { "curiosity": 3 } }, "failRate": 0 },
+      { "id": "B", "label": "지켜보기만 한다", "effects": { "trait": { "sensitivity": 3 } }, "failRate": 0 } ] },
+  { "id": "EV_AWAKEN_EVE", "category": "awaken_eve", "title": "그림자가 걷히는 밤", "notificationText": "(임시) 오늘 밤은 그림자가 흔들려요.", "graceWindowMinutes": null,
+    "trigger": { "minStage": 2, "minClarity": 85 }, "once": true, "autoDefaultChoiceId": null,
+    "choices": [
+      { "id": "A", "label": "매일 묵묵히 성실하게 살아가고 싶어", "effects": { "trait": { "diligence": 8 } }, "failRate": 0 },
+      { "id": "B", "label": "무서워도 용기 내어 맞서고 싶어", "effects": { "trait": { "bravery": 8 } }, "failRate": 0 },
+      { "id": "C", "label": "맛있는 것과 새로운 소문을 더 찾고 싶어", "effects": { "trait": { "curiosity": 8 } }, "failRate": 0 },
+      { "id": "D", "label": "작고 조심스럽더라도 내 속도로 지키며 살고 싶어", "effects": { "trait": { "sensitivity": 8 } }, "failRate": 0 },
+      { "id": "E", "label": "밤안개 너머의 고요한 빛을 따라가고 싶어", "effects": { "hiddenBranch": true }, "failRate": 0, "hidden": true } ] }
+]

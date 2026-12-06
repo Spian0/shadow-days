@@ -1,0 +1,8 @@
+[
+  { "id": "LD_01", "tier": "common", "name": "반짝이는 작은 돌", "weight": 35, "money": 150, "mood": 5, "grantsRumor": false },
+  { "id": "LD_02", "tier": "common", "name": "네잎클로버", "weight": 25, "money": 150, "mood": 8, "grantsRumor": false },
+  { "id": "LD_03", "tier": "rare", "name": "특이한 약초", "weight": 18, "money": 350, "mood": 10, "grantsRumor": false },
+  { "id": "LD_04", "tier": "rare", "name": "예쁜 단추", "weight": 12, "money": 350, "mood": 10, "grantsRumor": false },
+  { "id": "LD_05", "tier": "special", "name": "노동소에서 찾는 희귀 풀", "weight": 5, "money": 600, "mood": 15, "grantsRumor": false },
+  { "id": "LD_06", "tier": "special", "name": "낡은 음식 소문 메모", "weight": 5, "money": 100, "mood": 12, "grantsRumor": true }
+]
