@@ -22,45 +22,46 @@ const mirror = (d: string) =>
     return cmd + vals.map((v, i) => (i % 2 === 0 ? -v : v)).join(' ')
   })
 
+// 몸·팔·다리는 한 덩어리로 보이도록, 외곽선 층을 먼저 그리고 그 위에 채움 층을 덮는다.
+const BODY =
+  'M100 30C142 30 174 60 174 100C174 124 164 142 154 150C158 160 158 176 150 188C146 194 140 196 134 196L134 202C134 207 128 209 122 209S112 207 112 202L112 196C106 194 94 194 88 196L88 202C88 207 84 209 78 209S66 207 66 202L66 196C60 196 54 194 50 188C42 176 42 160 46 150C36 142 26 124 26 100C26 60 58 30 100 30Z'
+const ARM_L = 'M50 146C40 145 30 150 29 157C29 162 36 163 43 159C47 157 50 154 52 151Z'
+const ARM_R = 'M150 146C160 145 170 150 171 157C171 162 164 163 157 159C153 157 150 154 148 151Z'
+
 export function ShadowCharacter({
   size = 200,
   ears = 'nub',
-  color = '#4a4a50',
+  color = '#77767f',
 }: {
   size?: number
   ears?: EarShape
   color?: string
 }) {
   const ear = EARS[ears]
+  const parts = [BODY, ARM_L, ARM_R]
   return (
     <svg width={size} height={size * 1.1} viewBox="0 0 200 220" role="img" aria-label="그림자 캐릭터">
-      <ellipse cx="100" cy="208" rx="46" ry="7" fill="#3b302a" opacity="0.15" />
-      <g
-        className="motion-safe:animate-[breathe_4s_ease-in-out_infinite]"
-        style={{ transformOrigin: '100px 205px' }}
-        fill={color}
-        stroke="#3b302a"
-        strokeWidth="4"
-        strokeLinejoin="round"
-        strokeLinecap="round"
-      >
-        {/* 귀 */}
-        <path d={ear.left} />
-        <path d={ear.right ?? mirror(ear.left)} />
-        {/* 다리 */}
-        <path d="M78 186c-1 8 0 16 2 19 3 3 9 3 11 0 2-3 2-10 1-17" />
-        <path d="M108 188c-1 7-1 14 1 17 2 3 8 3 11 0 2-3 3-11 2-19" />
-        {/* 몸 */}
-        <path d="M100 32c-46 0-74 32-74 78 0 34 14 60 36 74 12 7 24 9 38 9s26-2 38-9c22-14 36-40 36-74 0-46-28-78-74-78z" />
-        {/* 팔 */}
-        <path d="M36 146c-8 3-13 10-12 15 3 4 10 3 16-2" />
-        <path d="M164 146c8 3 13 10 12 15-3 4-10 3-16-2" />
+      <ellipse cx="100" cy="210" rx="44" ry="6" fill="#3b302a" opacity="0.15" />
+      <g className="motion-safe:animate-[breathe_4s_ease-in-out_infinite]" style={{ transformOrigin: '100px 208px' }}>
+        {/* 귀 (머리 뒤) */}
+        <g fill={color} stroke="#3b302a" strokeWidth="4" strokeLinejoin="round" strokeLinecap="round">
+          <path d={ear.left} />
+          <path d={ear.right ?? mirror(ear.left)} />
+        </g>
+        {/* 외곽선 층 */}
+        <g fill="#3b302a" stroke="#3b302a" strokeWidth="8" strokeLinejoin="round">
+          {parts.map((d) => (
+            <path key={d} d={d} />
+          ))}
+        </g>
+        {/* 채움 층 */}
+        <g fill={color}>
+          {parts.map((d) => (
+            <path key={d} d={d} />
+          ))}
+        </g>
       </g>
-      <g fill="#fffdf7" opacity="0.3">
-        <ellipse cx="82" cy="100" rx="3" ry="4" />
-        <ellipse cx="118" cy="100" rx="3" ry="4" />
-      </g>
-      <style>{`@keyframes breathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.015)}}`}</style>
+      <style>{`@keyframes breathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.012)}}`}</style>
     </svg>
   )
 }
