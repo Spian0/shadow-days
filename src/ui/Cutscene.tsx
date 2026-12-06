@@ -37,7 +37,7 @@ export function Cutscene({ run }: { run: RunState }) {
           </div>
         ) : (
           <div className="cut-pop">
-            <ShadowCharacter size={170} {...look} face />
+            <ShadowCharacter size={170} {...look} face mouth={cut === 3 ? 'open' : 'small'} />
           </div>
         )}
       </div>

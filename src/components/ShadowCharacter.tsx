@@ -78,10 +78,56 @@ interface FigureProps {
   prop?: string | null
   /** 발현 후에만 얼굴이 생긴다 (그림자일 때는 눈 없음). 'closed'는 잠든 얼굴 */
   face?: boolean | 'closed'
+  /** 입 모양: 평소에는 작은 곡선, 먹거나 기쁠 때는 작게 벌린 입 */
+  mouth?: MouthStyle
+}
+
+export type MouthStyle = 'open' | 'small'
+
+// 발현 후 얼굴. 원작 풍의 비율을 따른다:
+// 세로로 긴 까만 눈을 머리 가운데보다 조금 아래에 넓게 벌려 두고, 위쪽에 큰 하이라이트 하나와 작은 점 하나.
+// 볼터치는 눈 바깥 아래에 분홍 타원과 짧은 사선 세 줄. 입은 두 눈 사이 조금 아래에 아주 작게.
+const EYE_Y = 110
+const EYE_DX = 30
+const INK = '#3b302a'
+
+function Face({ closed, mouth = 'small' }: { closed: boolean; mouth?: MouthStyle }) {
+  const eyes = [100 - EYE_DX, 100 + EYE_DX]
+  return (
+    <g>
+      {eyes.map((x) =>
+        closed ? (
+          <path key={x} d={`M${x - 8} ${EYE_Y}q8 7 16 0`} fill="none" stroke={INK} strokeWidth="3.2" strokeLinecap="round" />
+        ) : (
+          <g key={x}>
+            <ellipse cx={x} cy={EYE_Y} rx="8.4" ry="11.4" fill={INK} />
+            <ellipse cx={x + 2} cy={EYE_Y - 4.5} rx="3.6" ry="4" fill="#fffdf7" />
+            <circle cx={x - 3} cy={EYE_Y + 5} r="1.5" fill="#fffdf7" />
+          </g>
+        ),
+      )}
+      {/* 볼터치 */}
+      {[100 - EYE_DX - 15, 100 + EYE_DX + 15].map((x) => (
+        <g key={x}>
+          <ellipse cx={x} cy={EYE_Y + 17} rx="11" ry="6.5" fill="#f6a8a4" opacity="0.55" />
+          <path d={`M${x - 6} ${EYE_Y + 21}l3 -7M${x - 1} ${EYE_Y + 21}l3 -7M${x + 4} ${EYE_Y + 21}l3 -7`} stroke="#e98c86" strokeWidth="1.7" strokeLinecap="round" />
+        </g>
+      ))}
+      {/* 입 */}
+      {mouth === 'open' ? (
+        <g>
+          <path d={`M93.5 ${EYE_Y + 9}Q100 ${EYE_Y + 20} 106.5 ${EYE_Y + 9}Z`} fill={INK} stroke={INK} strokeWidth="1.6" strokeLinejoin="round" />
+          <path d={`M96.5 ${EYE_Y + 14.5}Q100 ${EYE_Y + 11.5} 103.5 ${EYE_Y + 14.5}Q100 ${EYE_Y + 18} 96.5 ${EYE_Y + 14.5}Z`} fill="#f08f8a" />
+        </g>
+      ) : (
+        <path d={`M96 ${EYE_Y + 10}q4 4 8 0`} fill="none" stroke={INK} strokeWidth="2.4" strokeLinecap="round" />
+      )}
+    </g>
+  )
 }
 
 /** 부모 SVG 안에 넣을 수 있는 캐릭터 도형 (좌표계 200x220, 발바닥 y≈209, 가로 중심 x=100). */
-export function ShadowFigure({ ears = 'nub', color = '#77767f', glow = null, prop = null, face = false }: FigureProps) {
+export function ShadowFigure({ ears = 'nub', color = '#77767f', glow = null, prop = null, face = false, mouth = 'small' }: FigureProps) {
   const ear = EARS[ears]
   const parts = [BODY, ARM_L, ARM_R]
   const uid = useId()
@@ -115,23 +161,7 @@ export function ShadowFigure({ ears = 'nub', color = '#77767f', glow = null, pro
           <ellipse cx="100" cy="120" rx="58" ry="62" fill={`url(#glow${uid})`} className="shadow-glow" />
         </>
       )}
-      {face && (
-        <g>
-          {face === 'closed' ? (
-            <path d="M74 101q6 4 12 0M114 101q6 4 12 0" fill="none" stroke="#3b302a" strokeWidth="2.5" strokeLinecap="round" />
-          ) : (
-            <>
-              <ellipse cx="80" cy="100" rx="5" ry="6.5" fill="#3b302a" />
-              <ellipse cx="120" cy="100" rx="5" ry="6.5" fill="#3b302a" />
-              <circle cx="81.5" cy="98" r="1.6" fill="#fffdf7" />
-              <circle cx="121.5" cy="98" r="1.6" fill="#fffdf7" />
-            </>
-          )}
-          <ellipse cx="66" cy="114" rx="8" ry="4.5" fill="#f4a79d" opacity="0.6" />
-          <ellipse cx="134" cy="114" rx="8" ry="4.5" fill="#f4a79d" opacity="0.6" />
-          <path d="M95 111q5 4 10 0" fill="none" stroke="#3b302a" strokeWidth="2.5" strokeLinecap="round" />
-        </g>
-      )}
+      {face && <Face closed={face === 'closed'} mouth={mouth} />}
       {prop && <Prop id={prop} />}
     </g>
   )

@@ -119,7 +119,7 @@ export function World({ run, now }: { run: RunState; now: Date }) {
         <ellipse cx={walker.x} cy={GROUND + 2} rx={16} ry={3} fill="#3b302a" opacity={0.18} />
         <g transform={`translate(${walker.x} ${GROUND + 2}) scale(${walker.dir * SCALE} ${SCALE}) translate(-100 -209)`}>
           <g className={`world-pose-${pose}`} style={{ transformBox: 'fill-box', transformOrigin: '50% 100%' }}>
-            <ShadowFigure {...look} face={run.growth.stage === 3 && (pose === 'sleep' && !walker.moving ? 'closed' : true)} />
+            <ShadowFigure {...look} face={run.growth.stage === 3 && (pose === 'sleep' && !walker.moving ? 'closed' : true)} mouth={pose === 'eat' && !walker.moving ? 'open' : 'small'} />
           </g>
         </g>
         {!walker.moving && <Prop pose={pose} x={walker.x} />}
