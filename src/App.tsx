@@ -4,7 +4,7 @@ import { DebugPanel } from './ui/DebugPanel'
 import { Diary, LogTicker } from './ui/Diary'
 import { Hud } from './ui/Hud'
 import { Scheduler } from './ui/Scheduler'
-import { Stage } from './ui/Stage'
+import { World } from './ui/world/World'
 import { StatBars } from './ui/StatBars'
 import { Toasts } from './ui/Toasts'
 
@@ -55,7 +55,7 @@ export default function App() {
   const live = (
     <div className="flex flex-col gap-3">
       <Hud run={run} now={now} />
-      <Stage run={run} now={now} />
+      <World run={run} now={now} />
       <StatBars run={run} />
       <button className="text-left" onClick={() => (window.innerWidth < 768 ? setTab('diary') : setPanel('diary'))}>
         <LogTicker run={run} />
