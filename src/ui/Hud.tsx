@@ -14,10 +14,7 @@ export function Hud({ run, now }: { run: RunState; now: Date }) {
           {WEATHER_ICON[run.weather.weatherId]} <span className="text-xs text-ink-soft">{weather?.name}</span>
         </span>
       </div>
-      <div className="flex items-center gap-2">
-        <span className="text-xs text-ink-soft">{run.dayCount}일째</span>
-        <span className="font-bold tabular-nums">{run.stats.money.toLocaleString()}원</span>
-      </div>
+      <span className="text-xs text-ink-soft">{run.dayCount}일째</span>
     </header>
   )
 }

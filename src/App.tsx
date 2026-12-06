@@ -56,14 +56,18 @@ export default function App() {
     <div className="flex flex-col gap-3">
       <Hud run={run} now={now} />
       <World run={run} now={now} />
-      <StatBars run={run} />
       <button className="text-left" onClick={() => (window.innerWidth < 768 ? setTab('diary') : setPanel('diary'))}>
         <LogTicker run={run} />
       </button>
     </div>
   )
   const panels: Record<Exclude<Tab, 'live'>, ReactNode> = {
-    routine: <Scheduler run={run} now={now} />,
+    routine: (
+      <div className="flex flex-col gap-3">
+        <StatBars run={run} />
+        <Scheduler run={run} now={now} />
+      </div>
+    ),
     rumor: <Placeholder>소문 노트와 잡화점은 다음 단계(M3)에서 열려요.</Placeholder>,
     diary: <Diary run={run} />,
   }

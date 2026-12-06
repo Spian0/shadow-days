@@ -51,7 +51,6 @@ export const Scenery = memo(function Scenery({ night }: { night: boolean }) {
         <rect x={900} y={GROUND - 120} width={180} height={120} fill="#f9eeda" {...line} />
         <path d={`M888 ${GROUND - 118}L990 ${GROUND - 160}L1092 ${GROUND - 118}Z`} fill="#d9a77f" {...line} />
         <rect x={950} y={GROUND - 112} width={80} height={24} rx={6} fill="#fffdf7" {...line} />
-        <text x={990} y={GROUND - 94} textAnchor="middle" fontSize={15} fontWeight={700} fill={INK}>노동소</text>
         <rect x={912} y={GROUND - 72} width={26} height={22} fill={win} {...line} />
         <rect x={1042} y={GROUND - 72} width={26} height={22} fill={win} {...line} />
         {/* 작업대 */}
@@ -66,7 +65,6 @@ export const Scenery = memo(function Scenery({ night }: { night: boolean }) {
         {[0, 1, 2, 3, 4].map((i) => (
           <rect key={i} x={1236 + i * 26} y={GROUND - 104} width={22} height={34} fill={i % 2 ? '#fffdf7' : '#e88f83'} {...line} strokeWidth={2} />
         ))}
-        <text x={1300} y={GROUND - 110} textAnchor="middle" fontSize={13} fontWeight={700} fill={INK}>라면</text>
         <path d={`M1352 ${GROUND - 140}c-6-8 6-12 0-20M1364 ${GROUND - 140}c-6-8 6-12 0-20`} stroke="#9aa0a8" strokeWidth={2} fill="none" opacity="0.7" />
         <rect x={1250} y={GROUND - 30} width={100} height={10} fill="#c9a98a" {...line} />
       </g>

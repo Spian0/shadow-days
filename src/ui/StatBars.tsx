@@ -22,6 +22,10 @@ export function StatBars({ run }: { run: RunState }) {
   if (run.flags.allNightPenalty) chips.push('철야')
   return (
     <section className="flex flex-col gap-2 rounded-blob border-2 border-ink bg-white/70 p-3">
+      <div className="flex items-center justify-between text-sm">
+        <span className="font-bold">지금 상태</span>
+        <span className="font-bold tabular-nums">{run.stats.money.toLocaleString()}원</span>
+      </div>
       <Bar label="포만감" value={hunger} color="var(--color-butter)" />
       <Bar label="체력" value={stamina} color="var(--color-mint)" />
       <Bar label="기분" value={mood} color="var(--color-peach)" />

@@ -132,9 +132,6 @@ export function World({ run, now }: { run: RunState; now: Date }) {
           </pattern>
         </defs>
       </svg>
-      <span className="absolute top-2 left-3 rounded-full border-2 border-ink bg-paper px-2 py-0.5 text-xs">
-        {spot.label} · {walker.moving ? `${spot.label}(으)로 가는 중` : exhausted ? '쉬는 중' : `${act?.name ?? ''} 중`}
-      </span>
     </section>
   )
 }
