@@ -2,6 +2,7 @@
 // 머리와 몸이 구분되고, 그 경계에 팔, 발과 몸 사이에는 경계선이 없다. 나중에 실제 그림으로 교체할 수 있다.
 import { useId } from 'react'
 import type { EarShape } from './ears'
+import { SPRITES, type Sprite } from './sprites'
 
 const INK = '#2b2421'
 const SHADOW_INK = '#3b302a'
@@ -201,13 +202,28 @@ interface FigureProps {
   expression?: Expression
   /** 먹을 때는 벌린 입 */
   mouth?: MouthStyle
+  /** 직접 그린 그림이 있으면 발현 후에는 그 그림을 쓴다 */
+  sprite?: Sprite | null
+  /** SPRITES의 id (개성 데이터의 assetId) */
+  spriteId?: string
+}
+
+// 그림 1px을 캐릭터 좌표 몇 단위로 볼지. 모든 그림에 같은 배율을 써서 시안의 크기 차이를 그대로 살린다.
+const SPRITE_SCALE = 0.7
+
+function SpriteImage({ sprite }: { sprite: Sprite }) {
+  const w = sprite.w * SPRITE_SCALE
+  const h = sprite.h * SPRITE_SCALE
+  return <image href={sprite.src} x={100 - sprite.centerX * SPRITE_SCALE} y={212 - h} width={w} height={h} />
 }
 
 /** 부모 SVG 안에 넣을 수 있는 캐릭터 도형 (좌표계 200x220, 발바닥 y≈209, 가로 중심 x=100). */
-export function ShadowFigure({ ears = 'nub', color = '#77767f', earColor = null, earInner = null, glow = null, prop = null, face = false, expression = 'calm', mouth = 'small' }: FigureProps) {
+export function ShadowFigure({ ears = 'nub', color = '#77767f', earColor = null, earInner = null, glow = null, prop = null, face = false, expression = 'calm', mouth = 'small', sprite = null, spriteId }: FigureProps) {
+  const uid = useId()
+  const art = sprite ?? (spriteId ? SPRITES[spriteId] : undefined)
+  if (face && art) return <SpriteImage sprite={art} />
   const ear = EARS[ears]
   const parts = [BODY, ARM_L, ARM_R]
-  const uid = useId()
   const ink = face ? INK : SHADOW_INK
   // 귀: 보통은 머리 뒤에, 늘어진 귀는 머리 앞에 그린다
   const earsEl = ear.left ? (
@@ -266,7 +282,7 @@ export function ShadowFigure({ ears = 'nub', color = '#77767f', earColor = null,
 
 export function ShadowCharacter({ size = 200, ...rest }: FigureProps & { size?: number }) {
   return (
-    <svg width={size} height={size * 1.1} viewBox="0 0 200 220" role="img" aria-label="캐릭터">
+    <svg width={size} height={size * 1.1} viewBox="0 0 200 220" overflow="visible" role="img" aria-label="캐릭터">
       <ellipse cx="100" cy="210" rx="44" ry="6" fill="#3b302a" opacity="0.15" />
       <g className="motion-safe:animate-[breathe_4s_ease-in-out_infinite]" style={{ transformOrigin: '100px 208px' }}>
         <ShadowFigure {...rest} />

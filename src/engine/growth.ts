@@ -164,6 +164,8 @@ export interface Appearance {
   earColor: string | null
   earInner?: string | null
   expression?: Archetype['visual']['expression']
+  /** 직접 그린 그림의 id (components/sprites.ts) */
+  spriteId?: string
   /** 단계 2: 그림자 안쪽에 비치는 색 */
   glow: string | null
   prop: string | null
@@ -186,7 +188,7 @@ export function appearanceOf(s: RunState): Appearance {
 
 /** 발현한 모습: 흰빛에 가까운 바탕에 귀·소품으로만 옅은 색을 둔다. */
 export function archetypeLook(a: Archetype): Appearance {
-  return { ears: a.visual.ears, color: a.visual.bodyColor, earColor: a.visual.earColor, earInner: a.visual.earInner, expression: a.visual.expression, glow: null, prop: a.visual.prop }
+  return { ears: a.visual.ears, color: a.visual.bodyColor, earColor: a.visual.earColor, earInner: a.visual.earInner, expression: a.visual.expression, spriteId: a.visual.assetId, glow: null, prop: a.visual.prop }
 }
 
 /** 기억의 책장에 남길 기록 */
