@@ -211,17 +211,17 @@ interface FigureProps {
 // 그림 1px을 캐릭터 좌표 몇 단위로 볼지. 모든 그림에 같은 배율을 써서 시안의 크기 차이를 그대로 살린다.
 const SPRITE_SCALE = 0.7
 
-function SpriteImage({ sprite }: { sprite: Sprite }) {
+function SpriteImage({ sprite, variant }: { sprite: Sprite; variant: 'src' | 'eat' | 'sleep' }) {
   const w = sprite.w * SPRITE_SCALE
   const h = sprite.h * SPRITE_SCALE
-  return <image href={sprite.src} x={100 - sprite.centerX * SPRITE_SCALE} y={212 - h} width={w} height={h} />
+  return <image href={sprite[variant]} x={100 - sprite.centerX * SPRITE_SCALE} y={212 - h} width={w} height={h} />
 }
 
 /** 부모 SVG 안에 넣을 수 있는 캐릭터 도형 (좌표계 200x220, 발바닥 y≈209, 가로 중심 x=100). */
 export function ShadowFigure({ ears = 'nub', color = '#77767f', earColor = null, earInner = null, glow = null, prop = null, face = false, expression = 'calm', mouth = 'small', sprite = null, spriteId }: FigureProps) {
   const uid = useId()
   const art = sprite ?? (spriteId ? SPRITES[spriteId] : undefined)
-  if (face && art) return <SpriteImage sprite={art} />
+  if (face && art) return <SpriteImage sprite={art} variant={face === 'closed' ? 'sleep' : mouth === 'open' ? 'eat' : 'src'} />
   const ear = EARS[ears]
   const parts = [BODY, ARM_L, ARM_R]
   const ink = face ? INK : SHADOW_INK
