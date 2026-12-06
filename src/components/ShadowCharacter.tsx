@@ -55,7 +55,7 @@ function Prop({ id }: { id: string }) {
         </g>
       )
     case 'handkerchief_blanket':
-      return <path {...line} d="M60 56C78 26 122 26 140 56C126 50 112 48 100 50C88 48 74 50 60 56Z" fill="#e6f0fa" />
+      return <path {...line} d="M60 56C78 26 122 26 140 56C126 50 112 48 100 50C88 48 74 50 60 56Z" fill="#d6e6f5" />
     case 'firefly_lantern':
       return (
         <g {...line}>
@@ -72,6 +72,8 @@ function Prop({ id }: { id: string }) {
 interface FigureProps {
   ears?: EarShape
   color?: string
+  /** 귀 색 (없으면 몸 색) */
+  earColor?: string | null
   /** 단계 2: 그림자 안쪽에 희미하게 비치는 색 */
   glow?: string | null
   /** 발현 후 소품 */
@@ -84,62 +86,73 @@ interface FigureProps {
 
 export type MouthStyle = 'open' | 'small'
 
-// 발현 후 얼굴. 원작 풍의 비율을 따른다:
-// 세로로 긴 까만 눈을 머리 가운데보다 조금 아래에 넓게 벌려 두고, 위쪽에 큰 하이라이트 하나와 작은 점 하나.
-// 볼터치는 눈 바깥 아래에 분홍 타원과 짧은 사선 세 줄. 입은 두 눈 사이 조금 아래에 아주 작게.
-const EYE_Y = 110
-const EYE_DX = 30
+// 발현 후 얼굴. 원작 풍의 배치를 따른다:
+// 얼굴 부품을 가운데로 모으고 머리 중심선보다 아래에 둔다. 눈은 동글동글한 까만 눈에 큰 하이라이트 하나와 작은 점 하나.
+// 볼터치는 눈 바로 옆 아래에 옅은 분홍 타원과 가는 사선. 입은 두 눈 사이에 아주 작고 짧게.
+const EYE_Y = 118
+const EYE_DX = 24
 const INK = '#3b302a'
 
 function Face({ closed, mouth = 'small' }: { closed: boolean; mouth?: MouthStyle }) {
   const eyes = [100 - EYE_DX, 100 + EYE_DX]
+  const my = EYE_Y + 5
   return (
     <g>
+      {/* 볼터치 (눈보다 먼저 깔아 둔다) */}
+      {[100 - EYE_DX - 19, 100 + EYE_DX + 19].map((x) => (
+        <g key={x}>
+          <ellipse cx={x} cy={EYE_Y + 9} rx="10" ry="6" fill="#ffb3b3" opacity="0.7" />
+          <path d={`M${x - 5} ${EYE_Y + 12}l2.6 -6M${x - 0.5} ${EYE_Y + 12}l2.6 -6M${x + 4} ${EYE_Y + 12}l2.6 -6`} stroke="#ee8c8c" strokeWidth="1.3" strokeLinecap="round" />
+        </g>
+      ))}
       {eyes.map((x) =>
         closed ? (
-          <path key={x} d={`M${x - 8} ${EYE_Y}q8 7 16 0`} fill="none" stroke={INK} strokeWidth="3.2" strokeLinecap="round" />
+          <path key={x} d={`M${x - 7} ${EYE_Y}q7 6 14 0`} fill="none" stroke={INK} strokeWidth="2.8" strokeLinecap="round" />
         ) : (
           <g key={x}>
-            <ellipse cx={x} cy={EYE_Y} rx="8.4" ry="11.4" fill={INK} />
-            <ellipse cx={x + 2} cy={EYE_Y - 4.5} rx="3.6" ry="4" fill="#fffdf7" />
-            <circle cx={x - 3} cy={EYE_Y + 5} r="1.5" fill="#fffdf7" />
+            <ellipse cx={x} cy={EYE_Y} rx="8.4" ry="9.8" fill={INK} />
+            <circle cx={x + 2.4} cy={EYE_Y - 3.6} r="3.5" fill="#ffffff" />
+            <circle cx={x - 3} cy={EYE_Y + 4} r="1.4" fill="#ffffff" />
           </g>
         ),
       )}
-      {/* 볼터치 */}
-      {[100 - EYE_DX - 15, 100 + EYE_DX + 15].map((x) => (
-        <g key={x}>
-          <ellipse cx={x} cy={EYE_Y + 17} rx="11" ry="6.5" fill="#f6a8a4" opacity="0.55" />
-          <path d={`M${x - 6} ${EYE_Y + 21}l3 -7M${x - 1} ${EYE_Y + 21}l3 -7M${x + 4} ${EYE_Y + 21}l3 -7`} stroke="#e98c86" strokeWidth="1.7" strokeLinecap="round" />
-        </g>
-      ))}
       {/* 입 */}
       {mouth === 'open' ? (
         <g>
-          <path d={`M93.5 ${EYE_Y + 9}Q100 ${EYE_Y + 20} 106.5 ${EYE_Y + 9}Z`} fill={INK} stroke={INK} strokeWidth="1.6" strokeLinejoin="round" />
-          <path d={`M96.5 ${EYE_Y + 14.5}Q100 ${EYE_Y + 11.5} 103.5 ${EYE_Y + 14.5}Q100 ${EYE_Y + 18} 96.5 ${EYE_Y + 14.5}Z`} fill="#f08f8a" />
+          <path d={`M95.5 ${my - 1}H104.5Q104.5 ${my + 6} 100 ${my + 6}Q95.5 ${my + 6} 95.5 ${my - 1}Z`} fill={INK} stroke={INK} strokeWidth="1.4" strokeLinejoin="round" />
+          <ellipse cx="100" cy={my + 4} rx="2.6" ry="1.6" fill="#f39a98" />
         </g>
       ) : (
-        <path d={`M96 ${EYE_Y + 10}q4 4 8 0`} fill="none" stroke={INK} strokeWidth="2.4" strokeLinecap="round" />
+        <path d={`M96 ${my}q4 3 8 0`} fill="none" stroke={INK} strokeWidth="2" strokeLinecap="round" />
       )}
     </g>
   )
 }
 
 /** 부모 SVG 안에 넣을 수 있는 캐릭터 도형 (좌표계 200x220, 발바닥 y≈209, 가로 중심 x=100). */
-export function ShadowFigure({ ears = 'nub', color = '#77767f', glow = null, prop = null, face = false, mouth = 'small' }: FigureProps) {
+export function ShadowFigure({ ears = 'nub', color = '#77767f', earColor = null, glow = null, prop = null, face = false, mouth = 'small' }: FigureProps) {
   const ear = EARS[ears]
   const parts = [BODY, ARM_L, ARM_R]
   const uid = useId()
+  // 발현 후에는 선을 조금 가늘게 하고 손으로 그린 듯 살짝 흔들리게 한다
+  const line = face ? 6.5 : 8
   return (
-    <g>
+    <g filter={face ? `url(#wob${uid})` : undefined}>
+      {face && (
+        <defs>
+          <filter id={`wob${uid}`} x="-5%" y="-5%" width="110%" height="110%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" />
+            <feDisplacementMap in="SourceGraphic" scale="1.5" />
+          </filter>
+        </defs>
+      )}
       {/* 귀 (머리 뒤) */}
-      <g fill={color} stroke="#3b302a" strokeWidth="4" strokeLinejoin="round" strokeLinecap="round">
+      <g fill={earColor ?? color} stroke="#3b302a" strokeWidth={face ? 3.4 : 4} strokeLinejoin="round" strokeLinecap="round">
         <path d={ear.left} />
         <path d={ear.right ?? mirror(ear.left)} />
       </g>
       {/* 외곽선 층 */}
-      <g fill="#3b302a" stroke="#3b302a" strokeWidth="8" strokeLinejoin="round">
+      <g fill="#3b302a" stroke="#3b302a" strokeWidth={line} strokeLinejoin="round">
         {parts.map((d) => (
           <path key={d} d={d} />
         ))}

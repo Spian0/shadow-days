@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ShadowCharacter } from '../components/ShadowCharacter'
 import { foods } from '../data'
-import { archetypeById, archiveEntryOf, currentArchetype, type ArchiveEntry } from '../engine/growth'
+import { archetypeById, archetypeLook, archiveEntryOf, currentArchetype, type ArchiveEntry } from '../engine/growth'
 import type { RunState } from '../engine/state'
 import { useGame } from '../store/game'
 import { Diary } from './Diary'
@@ -45,7 +45,7 @@ function ArchetypeCard({ id, entry }: { id: string; entry: ArchiveEntry | null }
   }
   return (
     <div className="flex flex-col items-center gap-1 rounded-blob border-2 border-ink bg-white/80 p-2 text-center text-xs">
-      <ShadowCharacter size={64} ears={a.visual.ears} color={a.visual.accentColor} prop={a.visual.prop} face />
+      <ShadowCharacter size={64} {...archetypeLook(a)} face />
       <span className="font-bold">{a.name}</span>
       <span className="text-ink-soft">
         {fmtDate(entry.awakenedAt)} · {entry.days}일째

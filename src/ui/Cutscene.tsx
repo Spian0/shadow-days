@@ -30,10 +30,10 @@ export function Cutscene({ run }: { run: RunState }) {
       onClick={() => (cut < 3 ? setCut(cut + 1) : finish())}
     >
       <div className="relative flex h-56 w-56 items-center justify-center">
-        {cut === 1 && <div key="aura" className="cut-aura absolute h-40 w-40 rounded-full" style={{ background: `radial-gradient(${look.color}, transparent 70%)` }} />}
+        {cut === 1 && <div key="aura" className="cut-aura absolute h-40 w-40 rounded-full" style={{ background: `radial-gradient(${archetype.visual.earColor}, transparent 70%)` }} />}
         {cut < 2 ? (
           <div className={cut === 0 ? 'cut-shake' : ''}>
-            <ShadowCharacter size={170} ears={shadowEars} color={SHADOW_COLOR} glow={cut === 1 ? look.color : null} />
+            <ShadowCharacter size={170} ears={shadowEars} color={SHADOW_COLOR} glow={cut === 1 ? archetype.visual.earColor : null} />
           </div>
         ) : (
           <div className="cut-pop">
@@ -48,7 +48,7 @@ export function Cutscene({ run }: { run: RunState }) {
         </p>
       )}
       {cut >= 2 && (
-        <p className="cut-fade rounded-full border-2 border-ink bg-white px-4 py-1 text-sm font-bold" style={{ background: look.color }}>
+        <p className="cut-fade rounded-full border-2 border-ink bg-white px-4 py-1 text-sm font-bold" style={{ background: archetype.visual.earColor }}>
           개성 발현: {archetype.name}
         </p>
       )}

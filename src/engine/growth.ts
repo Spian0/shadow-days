@@ -161,6 +161,7 @@ export function chooseStory(prev: RunState, choiceId: string, now: number): Stor
 export interface Appearance {
   ears: EarShape
   color: string
+  earColor: string | null
   /** 단계 2: 그림자 안쪽에 비치는 색 */
   glow: string | null
   prop: string | null
@@ -173,12 +174,17 @@ export const SHADOW_COLOR = '#77767f'
 export function appearanceOf(s: RunState): Appearance {
   const g = s.growth
   const a = currentArchetype(s)
-  if (a) return { ears: a.visual.ears, color: a.visual.accentColor, glow: null, prop: a.visual.prop }
-  if (g.stage === 0) return { ears: 'nub', color: SHADOW_COLOR, glow: null, prop: null }
+  if (a) return archetypeLook(a)
+  if (g.stage === 0) return { ears: 'nub', color: SHADOW_COLOR, earColor: null, glow: null, prop: null }
   const axis = dominantAxis(g.traits)
   const ears = axis ? AXIS_EARS[axis] : 'asymmetric'
   const hint = archetypeById.get(axis ? DOMINANT_ARCHETYPE[axis] : BALANCED_ARCHETYPE)!
-  return { ears, color: SHADOW_COLOR, glow: g.stage === 2 ? hint.visual.accentColor : null, prop: null }
+  return { ears, color: SHADOW_COLOR, earColor: null, glow: g.stage === 2 ? hint.visual.accentColor : null, prop: null }
+}
+
+/** 발현한 모습: 흰빛에 가까운 바탕에 귀·소품으로만 옅은 색을 둔다. */
+export function archetypeLook(a: Archetype): Appearance {
+  return { ears: a.visual.ears, color: a.visual.bodyColor, earColor: a.visual.earColor, glow: null, prop: a.visual.prop }
 }
 
 /** 기억의 책장에 남길 기록 */

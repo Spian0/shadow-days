@@ -137,7 +137,7 @@ export interface Archetype {
   priority: number
   hidden: boolean
   condition: ArchetypeCondition
-  visual: { assetId: string; ears: 'nub' | 'round' | 'pointy' | 'droopy' | 'asymmetric' | 'long'; accentColor: string; prop: string }
+  visual: { assetId: string; bodyColor: string; earColor: string; ears: 'nub' | 'round' | 'pointy' | 'droopy' | 'asymmetric' | 'long'; accentColor: string; prop: string }
   toneId: string
   passives: ItemEffect[]
 }
