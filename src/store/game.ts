@@ -3,7 +3,8 @@ import { persist } from 'zustand/middleware'
 import type { TimeSlot } from '../data/types'
 import { simulateElapsed, slotStartOf } from '../engine/simulate'
 import { buyItem, shareRumorSnack } from '../engine/shop'
-import { createRun, type LogEntry, type RoutineEntry, type RunState, type Stats } from '../engine/state'
+import { createRun, upgradeRun, type LogEntry, type RoutineEntry, type RunState, type Stats } from '../engine/state'
+import { archiveEntryOf, chooseStory, collectionBonusOf, type ArchiveEntry } from '../engine/growth'
 import { foods, items } from '../data'
 
 export interface AwaySummary {
@@ -25,6 +26,9 @@ interface GameStore {
   settings: { reducedMotion: boolean }
   toasts: Toast[]
   away: AwaySummary | null
+  /** 계정 단위 기록: 기억의 책장과 먹어 본 음식 도감 (새 회차에도 남는다) */
+  archive: ArchiveEntry[]
+  foodDex: string[]
   now: () => number
   init: () => void
   tick: () => void
@@ -34,6 +38,10 @@ interface GameStore {
   buy: (itemId: string) => boolean
   shareSnack: () => void
   dismissAway: () => void
+  answerStory: (choiceId: string) => string | null
+  finishCutscene: () => void
+  startNewShadow: (keepRoutine: boolean) => void
+  debugClarity: (v: number) => void
   toast: (text: string) => void
   dismissToast: (id: number) => void
 }
@@ -50,6 +58,8 @@ export const useGame = create<GameStore>()(
       settings: { reducedMotion: false },
       toasts: [],
       away: null,
+      archive: [],
+      foodDex: [],
       now: () => Date.now() + get().clockOffset,
       init: () => {
         if (!get().run) {
@@ -113,6 +123,40 @@ export const useGame = create<GameStore>()(
         get().toast(`새로운 음식 소문을 들었어요: ${foods.find((f) => f.id === r.foodId)?.spotName}`)
       },
       dismissAway: () => set({ away: null }),
+      answerStory: (choiceId) => {
+        const run = get().run
+        if (!run) return null
+        const r = chooseStory(run, choiceId, get().now())
+        if (!r.ok) return null
+        set({ run: r.state })
+        return r.text
+      },
+      finishCutscene: () => {
+        const run = get().run
+        if (!run) return
+        set({ run: { ...run, growth: { ...run.growth, cutsceneSeen: true } } })
+        get().toast('기억의 책장에 새 모습이 적혔어요')
+      },
+      debugClarity: (v) => {
+        const run = get().run
+        if (!run) return
+        set({ run: { ...run, growth: { ...run.growth, clarity: Math.min(run.growth.eveChoiceId ? 100 : 99, run.growth.clarity + v) } } })
+      },
+      startNewShadow: (keepRoutine) => {
+        const run = get().run
+        if (!run) return
+        const entry = archiveEntryOf(run)
+        const archive = entry && !get().archive.some((a) => a.runId === entry.runId) ? [...get().archive, entry] : get().archive
+        const foodDex = [...new Set([...get().foodDex, ...run.foods.tastedFoodIds])]
+        const now = get().now()
+        const next = createRun(crypto.randomUUID(), now, slotStartOf(now), collectionBonusOf(archive))
+        if (keepRoutine) {
+          // 소문 스팟은 회차마다 새로 모으므로 식사 장소 지정만 지운다
+          next.routine = Object.fromEntries(Object.entries(run.routine).map(([k, v]) => [k, { activityId: v.activityId }])) as RunState['routine']
+        }
+        set({ run: next, archive, foodDex, away: null })
+        get().toast('새 그림자가 눈을 떴어요')
+      },
       toast: (text) => {
         const id = ++toastSeq
         set({ toasts: [...get().toasts, { id, text }] })
@@ -122,8 +166,12 @@ export const useGame = create<GameStore>()(
     }),
     {
       name: SAVE_KEY,
-      version: 1,
-      partialize: (s) => ({ run: s.run, clockOffset: s.clockOffset, settings: s.settings }),
+      version: 2,
+      partialize: (s) => ({ run: s.run, clockOffset: s.clockOffset, settings: s.settings, archive: s.archive, foodDex: s.foodDex }),
+      migrate: (persisted) => {
+        const p = persisted as Partial<GameStore>
+        return { ...p, run: p.run ? upgradeRun(p.run) : null, archive: p.archive ?? [], foodDex: p.foodDex ?? [] } as GameStore
+      },
     },
   ),
 )

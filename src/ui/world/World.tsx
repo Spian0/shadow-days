@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { ShadowFigure } from '../../components/ShadowCharacter'
+import { appearanceOf } from '../../engine/growth'
 import type { RunState } from '../../engine/state'
 import { slotAt } from '../../engine/time'
 import { activityById } from '../labels'
@@ -98,6 +99,7 @@ export function World({ run, now }: { run: RunState; now: Date }) {
   const sky = SKY[slot]
   const weather = run.weather.weatherId
   const spot = SPOTS[locationId]
+  const look = appearanceOf(run)
 
   return (
     <section ref={ref} className="relative overflow-hidden rounded-blob border-2 border-ink" style={{ height: VIEW_H }}>
@@ -117,7 +119,7 @@ export function World({ run, now }: { run: RunState; now: Date }) {
         <ellipse cx={walker.x} cy={GROUND + 2} rx={16} ry={3} fill="#3b302a" opacity={0.18} />
         <g transform={`translate(${walker.x} ${GROUND + 2}) scale(${walker.dir * SCALE} ${SCALE}) translate(-100 -209)`}>
           <g className={`world-pose-${pose}`} style={{ transformBox: 'fill-box', transformOrigin: '50% 100%' }}>
-            <ShadowFigure />
+            <ShadowFigure {...look} face={run.growth.stage === 3 && (pose === 'sleep' && !walker.moving ? 'closed' : true)} mouth={pose === 'eat' && !walker.moving ? 'open' : 'small'} />
           </g>
         </g>
         {!walker.moving && <Prop pose={pose} x={walker.x} />}

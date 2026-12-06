@@ -3,6 +3,8 @@ import type { Activity, Food, TimeSlot, TraitAxis, Weather } from '../data/types
 import { pickOne, pickWeighted, rngFor, type Rng } from './rng'
 import { LOG_LIMIT, type LogEntry, type RunState } from './state'
 import { SLOT_LABEL, SLOT_ORDER, SLOT_START_HOUR, gameDateKey, slotAt } from './time'
+import { passiveAdd, passiveMul, queueStories } from './growth'
+import { josa, line } from './voice'
 
 // 기획서 03·05·09 수치
 export const HUNGER_DECAY = 18
@@ -72,7 +74,23 @@ interface SlotCtx {
   slot: TimeSlot
   weather: Weather
   rng: Rng
+  /** 말투 고르기 전용. 결과 난수 흐름을 바꾸지 않도록 따로 둔다. */
+  voiceRng: Rng
   logs: LogEntry[]
+}
+
+/** 비·흐림 날씨 보정. 마이페이스는 페널티 절반, 관찰자는 기분 페널티를 막는다. */
+function weatherFor(s: RunState, w: Weather): Weather {
+  const half = passiveMul(s, 'weather_penalty_mul')
+  const shield = passiveAdd(s, 'bad_weather_shield') > 0
+  if (half === 1 && !shield) return w
+  const soften = (v: number, base: number) => base + (v - base) * half
+  return {
+    ...w,
+    outdoorStaminaMul: soften(w.outdoorStaminaMul, 1),
+    outdoorMoodAdd: shield ? Math.max(0, w.outdoorMoodAdd) : soften(w.outdoorMoodAdd, 0),
+    moodRecoveryMul: shield ? Math.max(1, w.moodRecoveryMul) : soften(w.moodRecoveryMul, 1),
+  }
 }
 
 function log(ctx: SlotCtx, kind: LogEntry['kind'], text: string) {
@@ -117,14 +135,14 @@ function eatFood(ctx: SlotCtx, food: Food) {
   st.hunger = clamp(st.hunger + food.hunger)
   const liked = ctx.s.foods.hiddenLikedFoodIds.includes(food.id)
   if (!ctx.s.foods.tastedFoodIds.includes(food.id)) ctx.s.foods.tastedFoodIds.push(food.id)
-  let mood = food.fixedMood ?? (liked ? food.likedMood : 0)
+  let mood = food.fixedMood ?? (liked ? Math.round(food.likedMood * passiveMul(ctx.s, 'liked_mood_mul')) : 0)
   if (food.warm) mood = Math.round(mood * ctx.weather.warmMealMoodMul)
   addMood(ctx, mood)
   if (liked && !ctx.s.foods.discoveredLikedIds.includes(food.id)) {
     ctx.s.foods.discoveredLikedIds.push(food.id)
     addClarity(ctx, FIRST_LIKED_CLARITY)
     addTrait(ctx, 'curiosity', 4)
-    log(ctx, 'discovery', `${food.name}. 이상하게 마음이 따뜻해졌다.`)
+    log(ctx, 'discovery', line(ctx.s, 'likedFirst', { food: food.name, spot: food.spotName }, ctx.voiceRng))
   } else if (liked) {
     addTrait(ctx, 'curiosity', 1)
   }
@@ -141,17 +159,18 @@ function runLabor(ctx: SlotCtx, act: Activity, hungry: boolean, depressed: boole
   if (act.outdoor && !umbrella) staminaCost *= weather.outdoorStaminaMul
   if (hungry) staminaCost *= 1.2
   if (act.id === 'ACT_WEED') staminaCost -= toolEffect(s, 'weed_stamina_save')
+  staminaCost *= passiveMul(s, 'labor_stamina_mul')
   staminaCost = Math.round(staminaCost)
 
   let reward = act.rewardMoney
   if (act.id === 'ACT_STICKER') reward *= weather.stickerBonusMul
-  if (act.id === 'ACT_HUNT') reward *= weather.huntRewardMul
+  if (act.id === 'ACT_HUNT') reward *= weather.huntRewardMul * passiveMul(s, 'hunt_reward_mul')
   if (hungry) reward *= 0.8
   if (depressed) reward *= 0.85
 
   let failRate = act.failRate
   if (act.id === 'ACT_STICKER') failRate += toolEffect(s, 'sticker_fail_rate_add') + (overworked ? 0.2 : 0)
-  if (act.id === 'ACT_HUNT') failRate += toolEffect(s, 'hunt_fail_rate_add') + weather.huntFailAdd + (overworked ? 0.25 : 0)
+  if (act.id === 'ACT_HUNT') failRate += toolEffect(s, 'hunt_fail_rate_add') + weather.huntFailAdd + (overworked ? 0.25 : 0) - passiveAdd(s, 'hunt_success_add')
   failRate = clamp(failRate, 0, 0.95)
 
   const failed = act.failRate > 0 && rng() < failRate
@@ -170,14 +189,24 @@ function runLabor(ctx: SlotCtx, act: Activity, hungry: boolean, depressed: boole
       ? '토벌에 실패했다. 아무것도 받지 못했다.'
       : `${act.name}. 불량이 나서 일당이 깎였다. ${Math.round(reward)}원.`
     : `${act.name}. ${Math.round(reward)}원을 받았다.`
+  if (failed) {
+    const feel = line(s, 'laborFail', {}, ctx.voiceRng)
+    if (feel) text += ` ${feel}`
+  }
 
   if (act.id === 'ACT_WEED') {
-    const dropRate = LUCKY_DROP_BASE + weather.weedDropAdd + toolEffect(s, 'weed_lucky_drop_add')
+    const dropRate =
+      LUCKY_DROP_BASE +
+      weather.weedDropAdd +
+      toolEffect(s, 'weed_lucky_drop_add') +
+      passiveAdd(s, 'weed_drop_add') +
+      (weather.ominous ? passiveAdd(s, 'night_rare_bonus') : 0) +
+      s.collectionBonus
     if (rng() < dropRate) {
       const d = pickWeighted(luckyDrops, rng)
       st.money += d.money
       addMood(ctx, d.mood)
-      text += ` 풀숲에서 ${d.name}을(를) 주웠다.`
+      text += ` ${line(s, 'weedLucky', { drop: d.name, money: d.money }, ctx.voiceRng)}`
       if (d.grantsRumor) unlockRandomRumor(ctx, false)
     }
   }
@@ -211,8 +240,10 @@ function runActivity(ctx: SlotCtx, act: Activity) {
       const spot = entry.foodSpotId && s.foods.unlockedRumors.includes(entry.foodSpotId) ? foodById.get(entry.foodSpotId) : undefined
       const food = spot ?? pickOne(foods.filter((f) => f.sourceType === 'default'), ctx.rng)
       st.stamina = clamp(st.stamina + act.stamina)
+      const wasKnown = s.foods.discoveredLikedIds.includes(food.id)
       const liked = eatFood(ctx, food)
-      log(ctx, 'activity', `${food.spotName}에서 ${food.name}을(를) 먹었다.${liked ? '' : ' 배가 찼다.'}`)
+      const base = `${food.spotName}에서 ${josa(food.name, '을')} 먹었다.`
+      log(ctx, 'activity', liked && wasKnown ? `${base} ${line(s, 'likedAgain', { food: food.name, spot: food.spotName }, ctx.voiceRng)}` : `${base}${liked ? '' : ' 배가 찼다.'}`)
       break
     }
     case 'rest': {
@@ -225,15 +256,21 @@ function runActivity(ctx: SlotCtx, act: Activity) {
       }
       st.stamina = clamp(st.stamina + stamina)
       addMood(ctx, mood)
-      log(ctx, 'activity', act.id === 'ACT_SLEEP' ? '아지트에서 잠을 잤다.' : '잠깐 눈을 붙였다.')
+      log(ctx, 'activity', act.id === 'ACT_SLEEP' ? line(s, 'sleep', {}, ctx.voiceRng) : '잠깐 눈을 붙였다.')
       break
     }
     case 'leisure': {
       const umbrella = weather.id === 'WTH_RAINY' ? consumeUmbrella(ctx) : false
       st.stamina = clamp(st.stamina + act.stamina)
       addMood(ctx, act.mood + (umbrella ? 0 : weather.outdoorMoodAdd))
-      log(ctx, 'activity', '초원을 천천히 걸었다.')
-      if (ctx.rng() < (act.rumorChance ?? 0) + weather.walkRumorAdd) unlockRandomRumor(ctx, !!weather.ominous)
+      log(ctx, 'activity', line(s, 'walk', {}, ctx.voiceRng))
+      const rumorRate =
+        (act.rumorChance ?? 0) +
+        weather.walkRumorAdd +
+        passiveAdd(s, 'rumor_rate_add') +
+        (weather.ominous || ctx.slot === 'night' ? passiveAdd(s, 'night_rare_bonus') : 0) +
+        s.collectionBonus
+      if (ctx.rng() < rumorRate) unlockRandomRumor(ctx, !!weather.ominous)
       break
     }
   }
@@ -272,8 +309,9 @@ function simulateSlotWithLogs(prev: RunState, slotStart: number): { state: RunSt
     if (s.flags.tiredDebuff) s.stats.stamina = Math.max(s.stats.stamina, 30)
     if (w.ominous) s.growth.ominousOrAllNightCount += 1
   }
-  const weather = weatherById.get(s.weather.weatherId)!
-  const ctx: SlotCtx = { s, at: slotStart, dateKey, slot, weather, rng, logs: [] }
+  const baseWeather = weatherById.get(s.weather.weatherId)!
+  const weather = weatherFor(s, baseWeather)
+  const ctx: SlotCtx = { s, at: slotStart, dateKey, slot, weather, rng, voiceRng: rngFor(s.runId, dateKey, slot, 'voice'), logs: [] }
   if (slot === 'morning') log(ctx, 'weather', `오늘의 날씨: ${weather.name}`)
 
   // 2. 포만감 자연 감소
@@ -313,6 +351,7 @@ function simulateSlotWithLogs(prev: RunState, slotStart: number): { state: RunSt
 
   updateStage(ctx)
   s.lastSimulatedAt = nextSlotBoundary(slotStart)
+  ctx.logs.push(...queueStories(s, slotStart, s.lastSimulatedAt))
   s.log = [...s.log, ...ctx.logs].slice(-LOG_LIMIT)
   return { state: s, logs: ctx.logs }
 }
