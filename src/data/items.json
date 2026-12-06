@@ -1,0 +1,8 @@
+[
+  { "id": "IT_UMBRELLA", "name": "비닐 우산", "type": "consumable", "price": 400, "charges": 3, "effects": [{ "key": "ignore_rain_outdoor_penalty", "value": 1 }], "description": "비 오는 날 야외 활동의 체력·기분 페널티를 없애 줘요." },
+  { "id": "IT_RUMOR_SNACK", "name": "소문 잡담 간식", "type": "consumable", "price": 500, "charges": 1, "effects": [{ "key": "grant_random_rumor", "value": 1 }], "description": "이웃에게 나눠 주면 아직 모르는 음식 소문을 하나 들을 수 있어요." },
+  { "id": "IT_GLOVES", "name": "작은 면장갑", "type": "run_permanent", "price": 1200, "charges": -1, "effects": [{ "key": "weed_lucky_drop_add", "value": 0.05 }, { "key": "weed_stamina_save", "value": 3 }], "description": "풀뽑기 럭키 드롭 확률이 오르고 체력이 덜 들어요." },
+  { "id": "IT_TWEEZERS", "name": "깔끔한 핀셋", "type": "run_permanent", "price": 1500, "charges": -1, "effects": [{ "key": "sticker_fail_rate_add", "value": -0.1 }], "description": "스티커 불량률이 줄어요." },
+  { "id": "IT_SASUMATA_KIT", "name": "사스마타 손질 키트", "type": "run_permanent", "price": 2000, "charges": -1, "effects": [{ "key": "hunt_fail_rate_add", "value": -0.12 }], "description": "초급 토벌 실패율이 줄어요." },
+  { "id": "IT_CUSHION", "name": "푹신한 방석", "type": "run_permanent", "price": 1800, "charges": -1, "effects": [{ "key": "sleep_stamina_add", "value": 10 }, { "key": "sleep_mood_add", "value": 5 }], "description": "밤에 더 푹 자서 체력과 기분이 더 회복돼요." }
+]
