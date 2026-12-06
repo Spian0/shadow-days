@@ -55,7 +55,8 @@ function Prop({ id }: { id: string }) {
         </g>
       )
     case 'handkerchief_blanket':
-      return <path {...line} d="M60 56C78 26 122 26 140 56C126 50 112 48 100 50C88 48 74 50 60 56Z" fill="#d6e6f5" />
+      // 손에 꼭 쥔 작은 손수건
+      return <path {...line} d="M166 146C176 140 190 142 192 152C194 164 186 176 178 178C174 170 170 160 166 146Z" fill="#d6e6f5" />
     case 'firefly_lantern':
       return (
         <g {...line}>
@@ -86,44 +87,51 @@ interface FigureProps {
 
 export type MouthStyle = 'open' | 'small'
 
-// 발현 후 얼굴. 원작 풍의 배치를 따른다:
-// 얼굴 부품을 가운데로 모으고 머리 중심선보다 아래에 둔다. 눈은 동글동글한 까만 눈에 큰 하이라이트 하나와 작은 점 하나.
-// 볼터치는 눈 바로 옆 아래에 옅은 분홍 타원과 가는 사선. 입은 두 눈 사이에 아주 작고 짧게.
-const EYE_Y = 118
-const EYE_DX = 24
-const INK = '#3b302a'
+// 발현 후 몸: 머리와 몸이 하나로 이어진 동글동글한 찹쌀떡 모양, 짧은 팔, 아래로 살짝 나온 발.
+const MOCHI = 'M100 42C152 42 182 80 182 124C182 168 150 199 100 199C50 199 18 168 18 124C18 80 48 42 100 42Z'
+const MOCHI_FEET = ['M66 192C64 204 70 210 79 210S93 204 91 194Z', 'M134 192C136 204 130 210 121 210S107 204 109 194Z']
+const MOCHI_ARM_L = 'M24 138C12 136 6 146 10 153C14 159 24 156 30 150Z'
+const MOCHI_ARM_R = 'M176 138C188 136 194 146 190 153C186 159 176 156 170 150Z'
+
+// 발현 후 얼굴 (원작 풍 배치):
+// 작은 까만 점 눈을 넓게 벌려 얼굴 중심보다 아래에, 하이라이트는 작은 점 하나.
+// 입은 두 눈 사이 조금 아래에 ω 모양 윗입술과 벌린 입, 안에 분홍 혀. 볼터치는 눈 바깥 아래 큰 분홍 타원에 짧은 사선.
+const EYE_Y = 130
+const EYE_DX = 34
+const INK = '#231d1a'
 
 function Face({ closed, mouth = 'small' }: { closed: boolean; mouth?: MouthStyle }) {
   const eyes = [100 - EYE_DX, 100 + EYE_DX]
-  const my = EYE_Y + 5
+  const my = EYE_Y + 9
   return (
     <g>
-      {/* 볼터치 (눈보다 먼저 깔아 둔다) */}
-      {[100 - EYE_DX - 19, 100 + EYE_DX + 19].map((x) => (
+      {[100 - EYE_DX - 20, 100 + EYE_DX + 20].map((x) => (
         <g key={x}>
-          <ellipse cx={x} cy={EYE_Y + 9} rx="10" ry="6" fill="#ffb3b3" opacity="0.7" />
-          <path d={`M${x - 5} ${EYE_Y + 12}l2.6 -6M${x - 0.5} ${EYE_Y + 12}l2.6 -6M${x + 4} ${EYE_Y + 12}l2.6 -6`} stroke="#ee8c8c" strokeWidth="1.3" strokeLinecap="round" />
+          <ellipse cx={x} cy={EYE_Y + 13} rx="14" ry="9" fill="#f7a9b8" />
+          <path d={`M${x - 8} ${EYE_Y + 17}l4 -8M${x - 2} ${EYE_Y + 17}l4 -8M${x + 4} ${EYE_Y + 17}l4 -8`} stroke="#e0738a" strokeWidth="1.8" strokeLinecap="round" />
         </g>
       ))}
       {eyes.map((x) =>
         closed ? (
-          <path key={x} d={`M${x - 7} ${EYE_Y}q7 6 14 0`} fill="none" stroke={INK} strokeWidth="2.8" strokeLinecap="round" />
+          <path key={x} d={`M${x - 7} ${EYE_Y + 1}q7 -6 14 0`} fill="none" stroke={INK} strokeWidth="3" strokeLinecap="round" />
         ) : (
           <g key={x}>
-            <ellipse cx={x} cy={EYE_Y} rx="8.4" ry="9.8" fill={INK} />
-            <circle cx={x + 2.4} cy={EYE_Y - 3.6} r="3.5" fill="#ffffff" />
-            <circle cx={x - 3} cy={EYE_Y + 4} r="1.4" fill="#ffffff" />
+            <circle cx={x} cy={EYE_Y} r="7.4" fill={INK} />
+            <circle cx={x + 2.3} cy={EYE_Y - 2.4} r="2.3" fill="#ffffff" />
           </g>
         ),
       )}
-      {/* 입 */}
-      {mouth === 'open' ? (
-        <g>
-          <path d={`M95.5 ${my - 1}H104.5Q104.5 ${my + 6} 100 ${my + 6}Q95.5 ${my + 6} 95.5 ${my - 1}Z`} fill={INK} stroke={INK} strokeWidth="1.4" strokeLinejoin="round" />
-          <ellipse cx="100" cy={my + 4} rx="2.6" ry="1.6" fill="#f39a98" />
-        </g>
+      {mouth === 'open' || !closed ? (
+        mouth === 'open' ? (
+          <g stroke={INK} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+            <path d={`M92 ${my}q4 4 8 0q4 4 8 0`} fill="none" />
+            <path d={`M93.5 ${my + 2}Q93 ${my + 13} 100 ${my + 13}Q107 ${my + 13} 106.5 ${my + 2}Q100 ${my + 4} 93.5 ${my + 2}Z`} fill="#f58c9c" />
+          </g>
+        ) : (
+          <path d={`M92 ${my}q4 4 8 0q4 4 8 0`} fill="none" stroke={INK} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+        )
       ) : (
-        <path d={`M96 ${my}q4 3 8 0`} fill="none" stroke={INK} strokeWidth="2" strokeLinecap="round" />
+        <path d={`M93 ${my}q3.5 3 7 0q3.5 3 7 0`} fill="none" stroke={INK} strokeWidth="2.2" strokeLinecap="round" />
       )}
     </g>
   )
@@ -132,27 +140,27 @@ function Face({ closed, mouth = 'small' }: { closed: boolean; mouth?: MouthStyle
 /** 부모 SVG 안에 넣을 수 있는 캐릭터 도형 (좌표계 200x220, 발바닥 y≈209, 가로 중심 x=100). */
 export function ShadowFigure({ ears = 'nub', color = '#77767f', earColor = null, glow = null, prop = null, face = false, mouth = 'small' }: FigureProps) {
   const ear = EARS[ears]
-  const parts = [BODY, ARM_L, ARM_R]
+  const parts = face ? [MOCHI, ...MOCHI_FEET, MOCHI_ARM_L, MOCHI_ARM_R] : [BODY, ARM_L, ARM_R]
   const uid = useId()
   // 발현 후에는 선을 조금 가늘게 하고 손으로 그린 듯 살짝 흔들리게 한다
-  const line = face ? 6.5 : 8
+  const line = face ? 10 : 8
   return (
     <g filter={face ? `url(#wob${uid})` : undefined}>
       {face && (
         <defs>
           <filter id={`wob${uid}`} x="-5%" y="-5%" width="110%" height="110%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" />
-            <feDisplacementMap in="SourceGraphic" scale="1.5" />
+            <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="7" />
+            <feDisplacementMap in="SourceGraphic" scale="2.6" />
           </filter>
         </defs>
       )}
       {/* 귀 (머리 뒤) */}
-      <g fill={earColor ?? color} stroke="#3b302a" strokeWidth={face ? 3.4 : 4} strokeLinejoin="round" strokeLinecap="round">
+      <g fill={earColor ?? color} stroke={face ? INK : '#3b302a'} strokeWidth={face ? 5 : 4} strokeLinejoin="round" strokeLinecap="round">
         <path d={ear.left} />
         <path d={ear.right ?? mirror(ear.left)} />
       </g>
       {/* 외곽선 층 */}
-      <g fill="#3b302a" stroke="#3b302a" strokeWidth={line} strokeLinejoin="round">
+      <g fill={face ? INK : '#3b302a'} stroke={face ? INK : '#3b302a'} strokeWidth={line} strokeLinejoin="round">
         {parts.map((d) => (
           <path key={d} d={d} />
         ))}
@@ -175,7 +183,7 @@ export function ShadowFigure({ ears = 'nub', color = '#77767f', earColor = null,
         </>
       )}
       {face && <Face closed={face === 'closed'} mouth={mouth} />}
-      {prop && <Prop id={prop} />}
+      {prop && (face ? <g transform="translate(0 10)"><Prop id={prop} /></g> : <Prop id={prop} />)}
     </g>
   )
 }
