@@ -7,6 +7,8 @@ import { Scheduler } from './ui/Scheduler'
 import { World } from './ui/world/World'
 import { StatBars } from './ui/StatBars'
 import { Toasts } from './ui/Toasts'
+import { AwayModal } from './ui/AwayModal'
+import { RumorsAndShop } from './ui/Rumors'
 
 type Tab = 'live' | 'routine' | 'rumor' | 'diary'
 const TABS: { id: Tab; label: string }[] = [
@@ -38,9 +40,6 @@ function useClock() {
   return new Date(t)
 }
 
-function Placeholder({ children }: { children: ReactNode }) {
-  return <p className="rounded-blob border-2 border-dashed border-ink p-4 text-sm text-ink-soft">{children}</p>
-}
 
 export default function App() {
   const init = useGame((s) => s.init)
@@ -68,7 +67,7 @@ export default function App() {
         <Scheduler run={run} now={now} />
       </div>
     ),
-    rumor: <Placeholder>소문 노트와 잡화점은 다음 단계(M3)에서 열려요.</Placeholder>,
+    rumor: <RumorsAndShop run={run} />,
     diary: <Diary run={run} />,
   }
 
@@ -104,6 +103,7 @@ export default function App() {
       </div>
 
       <Toasts />
+      <AwayModal />
       <DebugPanel />
     </>
   )

@@ -18,9 +18,14 @@ export function Diary({ run }: { run: RunState }) {
     <section className="flex flex-col gap-3">
       {[...byDate].map(([date, logs]) => (
         <article key={date} className="rounded-blob border-2 border-ink bg-white/70 p-3">
-          <h3 className="mb-1 text-sm font-bold">{date}</h3>
+          <h3 className="mb-1 flex items-center gap-2 text-sm font-bold">
+            {date}
+            {logs.find((l) => l.kind === 'weather') && (
+              <span className="rounded-full border-2 border-ink bg-white px-2 text-xs font-normal">{logs.find((l) => l.kind === 'weather')!.text.replace('오늘의 날씨: ', '')}</span>
+            )}
+          </h3>
           <ul className="flex flex-col gap-1 text-sm">
-            {[...logs].reverse().map((l, i) => (
+            {[...logs].reverse().filter((l) => l.kind !== 'weather').map((l, i) => (
               <li key={i}>
                 <span className="mr-1 text-xs text-ink-soft">{SLOT_LABEL[l.slot]}</span>
                 {l.text}
