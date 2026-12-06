@@ -1,5 +1,6 @@
 // 임시 캐릭터: 이름 없는 그림자. 나중에 실제 그림으로 교체.
 // 동그랗고 통통한 몸, 짧은 팔다리, 땅에 서 있다. 귀는 항상 있고, 단계·개성에 따라 모양이 바뀐다.
+import { useId } from 'react'
 import type { EarShape } from './ears'
 
 // 왼쪽 귀 경로. 오른쪽은 x를 뒤집어서 쓴다 (asymmetric 제외).
@@ -28,15 +29,62 @@ const BODY =
 const ARM_L = 'M50 146C40 145 30 150 29 157C29 162 36 163 43 159C47 157 50 154 52 151Z'
 const ARM_R = 'M150 146C160 145 170 150 171 157C171 162 164 163 157 159C153 157 150 154 148 151Z'
 
+// 발현 후 소품. 좌표계는 캐릭터와 같다 (200x220). 원작 그림을 따라 그리지 않은 간단한 도형.
+function Prop({ id }: { id: string }) {
+  const line = { stroke: '#3b302a', strokeWidth: 4, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const }
+  switch (id) {
+    case 'straw_hat_grass':
+      return (
+        <g {...line} fill="#9cc58a">
+          <path d="M100 34c-2-12-8-20-16-24 8 0 14 8 16 18" />
+          <path d="M100 34c1-14 6-24 14-28-4 10-8 18-10 28" />
+        </g>
+      )
+    case 'wooden_sasumata':
+      return (
+        <g {...line} fill="none" stroke="#8a6a4a" strokeWidth={6}>
+          <path d="M166 170L186 58" />
+          <path d="M176 52c0 10 6 16 12 16s12-6 12-16" />
+        </g>
+      )
+    case 'spoon_apron':
+      return (
+        <g {...line}>
+          <path d="M164 156L180 122" fill="none" stroke="#b9a27a" strokeWidth={6} />
+          <ellipse cx="183" cy="112" rx="8" ry="11" fill="#f2ead8" transform="rotate(24 183 112)" />
+        </g>
+      )
+    case 'handkerchief_blanket':
+      return <path {...line} d="M60 56C78 26 122 26 140 56C126 50 112 48 100 50C88 48 74 50 60 56Z" fill="#e6f0fa" />
+    case 'firefly_lantern':
+      return (
+        <g {...line}>
+          <path d="M168 158C176 150 182 150 186 160" fill="none" />
+          <circle cx="186" cy="176" r="18" fill="#ffe9a8" opacity="0.35" stroke="none" className="motion-safe:animate-pulse" />
+          <rect x="178" y="164" width="16" height="22" rx="6" fill="#ffe08a" />
+        </g>
+      )
+    default:
+      return null
+  }
+}
+
 interface FigureProps {
   ears?: EarShape
   color?: string
+  /** 단계 2: 그림자 안쪽에 희미하게 비치는 색 */
+  glow?: string | null
+  /** 발현 후 소품 */
+  prop?: string | null
+  /** 발현 후에만 얼굴이 생긴다 (그림자일 때는 눈 없음). 'closed'는 잠든 얼굴 */
+  face?: boolean | 'closed'
 }
 
 /** 부모 SVG 안에 넣을 수 있는 캐릭터 도형 (좌표계 200x220, 발바닥 y≈209, 가로 중심 x=100). */
-export function ShadowFigure({ ears = 'nub', color = '#77767f' }: FigureProps) {
+export function ShadowFigure({ ears = 'nub', color = '#77767f', glow = null, prop = null, face = false }: FigureProps) {
   const ear = EARS[ears]
   const parts = [BODY, ARM_L, ARM_R]
+  const uid = useId()
   return (
     <g>
       {/* 귀 (머리 뒤) */}
@@ -56,6 +104,35 @@ export function ShadowFigure({ ears = 'nub', color = '#77767f' }: FigureProps) {
           <path key={d} d={d} />
         ))}
       </g>
+      {glow && (
+        <>
+          <defs>
+            <radialGradient id={`glow${uid}`}>
+              <stop offset="0" stopColor={glow} stopOpacity="0.85" />
+              <stop offset="1" stopColor={glow} stopOpacity="0" />
+            </radialGradient>
+          </defs>
+          <ellipse cx="100" cy="120" rx="58" ry="62" fill={`url(#glow${uid})`} className="shadow-glow" />
+        </>
+      )}
+      {face && (
+        <g>
+          {face === 'closed' ? (
+            <path d="M74 101q6 4 12 0M114 101q6 4 12 0" fill="none" stroke="#3b302a" strokeWidth="2.5" strokeLinecap="round" />
+          ) : (
+            <>
+              <ellipse cx="80" cy="100" rx="5" ry="6.5" fill="#3b302a" />
+              <ellipse cx="120" cy="100" rx="5" ry="6.5" fill="#3b302a" />
+              <circle cx="81.5" cy="98" r="1.6" fill="#fffdf7" />
+              <circle cx="121.5" cy="98" r="1.6" fill="#fffdf7" />
+            </>
+          )}
+          <ellipse cx="66" cy="114" rx="8" ry="4.5" fill="#f4a79d" opacity="0.6" />
+          <ellipse cx="134" cy="114" rx="8" ry="4.5" fill="#f4a79d" opacity="0.6" />
+          <path d="M95 111q5 4 10 0" fill="none" stroke="#3b302a" strokeWidth="2.5" strokeLinecap="round" />
+        </g>
+      )}
+      {prop && <Prop id={prop} />}
     </g>
   )
 }

@@ -1,7 +1,10 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useGame } from './store/game'
 import { DebugPanel } from './ui/DebugPanel'
-import { Diary, LogTicker } from './ui/Diary'
+import { LogTicker } from './ui/Diary'
+import { DiaryAndDex } from './ui/Bookshelf'
+import { StoryBanner } from './ui/Story'
+import { Cutscene } from './ui/Cutscene'
 import { Hud } from './ui/Hud'
 import { Scheduler } from './ui/Scheduler'
 import { World } from './ui/world/World'
@@ -54,6 +57,7 @@ export default function App() {
   const live = (
     <div className="flex flex-col gap-3">
       <Hud run={run} now={now} />
+      <StoryBanner run={run} />
       <World run={run} now={now} />
       <button className="text-left" onClick={() => (window.innerWidth < 768 ? setTab('diary') : setPanel('diary'))}>
         <LogTicker run={run} />
@@ -68,7 +72,7 @@ export default function App() {
       </div>
     ),
     rumor: <RumorsAndShop run={run} />,
-    diary: <Diary run={run} />,
+    diary: <DiaryAndDex run={run} />,
   }
 
   return (
@@ -104,6 +108,7 @@ export default function App() {
 
       <Toasts />
       <AwayModal />
+      <Cutscene key={run.runId} run={run} />
       <DebugPanel />
     </>
   )

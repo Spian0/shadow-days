@@ -46,7 +46,14 @@ export interface RunState {
     ominousOrAllNightCount: number
     eveChoiceId: string | null
     archetypeId: string | null
+    /** 답을 기다리는 성장 이야기 (물웅덩이, 각성 전야) */
+    pendingStory: { id: StoryId; since: number } | null
+    seenStories: StoryId[]
+    awakenedAt: number | null
+    cutsceneSeen: boolean
   }
+  /** 기억의 책장에 기록된 개성 수에 따른 보너스 (럭키 드롭·소문 확률 가산) */
+  collectionBonus: number
   foods: {
     hiddenLikedFoodIds: string[]
     discoveredLikedIds: string[]
@@ -60,6 +67,8 @@ export interface RunState {
   log: LogEntry[]
 }
 
+export type StoryId = 'EV_SELF_01' | 'EV_AWAKEN_EVE'
+
 export const DEFAULT_ROUTINE: Routine = {
   morning: { activityId: 'ACT_EAT_FIELD' },
   day: { activityId: 'ACT_WEED' },
@@ -70,7 +79,7 @@ export const DEFAULT_ROUTINE: Routine = {
 export const LOG_LIMIT = 400
 
 /** 새 그림자 회차 시작. 슬롯 정산은 지금 진행 중인 슬롯이 끝날 때부터 시작한다. */
-export function createRun(runId: string, now: number, currentSlotStart: number): RunState {
+export function createRun(runId: string, now: number, currentSlotStart: number, collectionBonus = 0): RunState {
   const rng = rngFor(runId, 'taste')
   const eligible = foods.filter((f) => f.tasteEligible).map((f) => f.id)
   return {
@@ -90,7 +99,12 @@ export function createRun(runId: string, now: number, currentSlotStart: number):
       ominousOrAllNightCount: 0,
       eveChoiceId: null,
       archetypeId: null,
+      pendingStory: null,
+      seenStories: [],
+      awakenedAt: null,
+      cutsceneSeen: false,
     },
+    collectionBonus,
     foods: {
       hiddenLikedFoodIds: sample(eligible, 3, rng),
       discoveredLikedIds: [],
@@ -99,6 +113,21 @@ export function createRun(runId: string, now: number, currentSlotStart: number):
     },
     inventory: { consumables: {}, permanentTools: [] },
     log: [],
+  }
+}
+
+/** 예전 저장 데이터에 없는 필드를 채운다. */
+export function upgradeRun(run: RunState): RunState {
+  return {
+    ...run,
+    collectionBonus: run.collectionBonus ?? 0,
+    growth: {
+      ...run.growth,
+      pendingStory: run.growth.pendingStory ?? null,
+      seenStories: run.growth.seenStories ?? [],
+      awakenedAt: run.growth.awakenedAt ?? null,
+      cutsceneSeen: run.growth.cutsceneSeen ?? false,
+    },
   }
 }
 
