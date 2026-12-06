@@ -1,21 +1,52 @@
-// 임시 캐릭터: 이름 없는 그림자 (Stage 0).
-// 동그랗고 통통한 몸, 작은 둥근 귀, 짧은 팔다리, 짙은 회색 단색. 땅에 서 있다. 나중에 실제 그림으로 교체.
-export function ShadowCharacter({ size = 200 }: { size?: number }) {
+// 임시 캐릭터: 이름 없는 그림자. 나중에 실제 그림으로 교체.
+// 동그랗고 통통한 몸, 짧은 팔다리, 땅에 서 있다. 귀는 항상 있고, 단계·개성에 따라 모양이 바뀐다.
+import type { EarShape } from './ears'
+
+// 왼쪽 귀 경로. 오른쪽은 x를 뒤집어서 쓴다 (asymmetric 제외).
+const EARS: Record<EarShape, { left: string; right?: string }> = {
+  nub: { left: 'M56 46c-5-10 3-20 12-18 7 1 10 8 8 14' },
+  round: { left: 'M50 48c-9-14 0-30 15-28 11 2 15 13 12 21' },
+  pointy: { left: 'M52 50c-4-14-4-30 0-40 10 6 20 18 24 30' },
+  droopy: { left: 'M60 40c-12-6-28-2-32 10-3 9 5 14 14 10 6-3 12-9 18-14' },
+  asymmetric: {
+    left: 'M50 48c-9-14 0-30 15-28 11 2 15 13 12 21',
+    right: 'M128 40c8-6 22-6 30 4 6 8 0 16-9 14-7-2-14-8-19-12',
+  },
+  long: { left: 'M58 44c-10-14-16-34-8-42 8-6 18 8 22 30 1 4 1 8 0 10' },
+}
+
+const mirror = (d: string) =>
+  // 이 경로들은 첫 M만 절대 좌표이고 나머지는 상대 좌표라서, 시작 x를 뒤집고 상대 x 부호만 바꾸면 된다.
+  d.replace(/^M(-?\d+(?:\.\d+)?)/, (_, x) => `M${200 - Number(x)}`).replace(/([cs])([^a-zA-Z]+)/g, (_, cmd: string, nums: string) => {
+    const vals = nums.trim().split(/[\s,]+|(?=-)/).filter(Boolean).map(Number)
+    return cmd + vals.map((v, i) => (i % 2 === 0 ? -v : v)).join(' ')
+  })
+
+export function ShadowCharacter({
+  size = 200,
+  ears = 'nub',
+  color = '#4a4a50',
+}: {
+  size?: number
+  ears?: EarShape
+  color?: string
+}) {
+  const ear = EARS[ears]
   return (
-    <svg width={size} height={size * 1.1} viewBox="0 0 200 220" role="img" aria-label="이름 없는 그림자">
+    <svg width={size} height={size * 1.1} viewBox="0 0 200 220" role="img" aria-label="그림자 캐릭터">
       <ellipse cx="100" cy="208" rx="46" ry="7" fill="#3b302a" opacity="0.15" />
       <g
         className="motion-safe:animate-[breathe_4s_ease-in-out_infinite]"
         style={{ transformOrigin: '100px 205px' }}
-        fill="#4a4a50"
+        fill={color}
         stroke="#3b302a"
         strokeWidth="4"
         strokeLinejoin="round"
         strokeLinecap="round"
       >
         {/* 귀 */}
-        <path d="M52 44c-6-12 4-24 15-21 8 2 11 10 9 16" />
-        <path d="M124 39c-2-6 1-14 9-16 11-3 21 9 15 21" />
+        <path d={ear.left} />
+        <path d={ear.right ?? mirror(ear.left)} />
         {/* 다리 */}
         <path d="M78 186c-1 8 0 16 2 19 3 3 9 3 11 0 2-3 2-10 1-17" />
         <path d="M108 188c-1 7-1 14 1 17 2 3 8 3 11 0 2-3 3-11 2-19" />
