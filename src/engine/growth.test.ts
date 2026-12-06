@@ -104,7 +104,7 @@ describe('발현 후', () => {
 
   it('겉모습: 단계 0은 작은 귀의 회색, 발현 후에는 개성 색과 귀', () => {
     expect(appearanceOf(newRun())).toMatchObject({ ears: 'nub', glow: null })
-    expect(appearanceOf(awakened('P04'))).toMatchObject({ ears: 'droopy', color: '#FBFDFF', earColor: '#D6E6F5' })
+    expect(appearanceOf(awakened('P04'))).toMatchObject({ ears: 'droopy', color: '#E2EEF8', earColor: '#B9D3EC' })
     const s2 = withTraits({ ...newRun(), growth: { ...newRun().growth, stage: 2 } }, { bravery: 30 })
     expect(appearanceOf(s2)).toMatchObject({ ears: 'pointy', glow: '#F4A79D' })
   })

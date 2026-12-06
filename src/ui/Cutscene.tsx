@@ -48,7 +48,7 @@ export function Cutscene({ run }: { run: RunState }) {
         </p>
       )}
       {cut >= 2 && (
-        <p className="cut-fade rounded-full border-2 border-ink bg-white px-4 py-1 text-sm font-bold" style={{ background: archetype.visual.earColor }}>
+        <p className="cut-fade rounded-full border-2 border-ink bg-white px-4 py-1 text-sm font-bold">
           개성 발현: {archetype.name}
         </p>
       )}
