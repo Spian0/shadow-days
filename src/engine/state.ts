@@ -1,6 +1,7 @@
-import { foods } from '../data'
+import { foods, weathers } from '../data'
 import type { TimeSlot, TraitAxis } from '../data/types'
-import { rngFor, sample } from './rng'
+import { pickWeighted, rngFor, sample } from './rng'
+import { gameDateKey } from './time'
 
 export interface RoutineEntry {
   activityId: string
@@ -78,7 +79,7 @@ export function createRun(runId: string, now: number, currentSlotStart: number):
     dayCount: 1,
     lastSimulatedAt: currentSlotStart,
     intervenedSlotKey: null,
-    weather: { dateKey: '', weatherId: 'WTH_SUNNY' },
+    weather: todayWeather(runId, now),
     routine: structuredClone(DEFAULT_ROUTINE),
     stats: { money: 0, hunger: 70, stamina: 80, mood: 60 },
     flags: { tiredDebuff: false, exhausted: false, allNightPenalty: false },
@@ -99,4 +100,10 @@ export function createRun(runId: string, now: number, currentSlotStart: number):
     inventory: { consumables: {}, permanentTools: [] },
     log: [],
   }
+}
+
+/** 회차 시작일의 날씨. 슬롯 정산과 같은 시드를 써서 결과가 일치한다. */
+function todayWeather(runId: string, now: number) {
+  const dateKey = gameDateKey(new Date(now))
+  return { dateKey, weatherId: pickWeighted(weathers, rngFor(runId, dateKey, 'weather')).id }
 }
