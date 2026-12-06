@@ -28,38 +28,44 @@ const BODY =
 const ARM_L = 'M50 146C40 145 30 150 29 157C29 162 36 163 43 159C47 157 50 154 52 151Z'
 const ARM_R = 'M150 146C160 145 170 150 171 157C171 162 164 163 157 159C153 157 150 154 148 151Z'
 
-export function ShadowCharacter({
-  size = 200,
-  ears = 'nub',
-  color = '#77767f',
-}: {
-  size?: number
+interface FigureProps {
   ears?: EarShape
   color?: string
-}) {
+}
+
+/** 부모 SVG 안에 넣을 수 있는 캐릭터 도형 (좌표계 200x220, 발바닥 y≈209, 가로 중심 x=100). */
+export function ShadowFigure({ ears = 'nub', color = '#77767f' }: FigureProps) {
   const ear = EARS[ears]
   const parts = [BODY, ARM_L, ARM_R]
+  return (
+    <g>
+      {/* 귀 (머리 뒤) */}
+      <g fill={color} stroke="#3b302a" strokeWidth="4" strokeLinejoin="round" strokeLinecap="round">
+        <path d={ear.left} />
+        <path d={ear.right ?? mirror(ear.left)} />
+      </g>
+      {/* 외곽선 층 */}
+      <g fill="#3b302a" stroke="#3b302a" strokeWidth="8" strokeLinejoin="round">
+        {parts.map((d) => (
+          <path key={d} d={d} />
+        ))}
+      </g>
+      {/* 채움 층 */}
+      <g fill={color}>
+        {parts.map((d) => (
+          <path key={d} d={d} />
+        ))}
+      </g>
+    </g>
+  )
+}
+
+export function ShadowCharacter({ size = 200, ...rest }: FigureProps & { size?: number }) {
   return (
     <svg width={size} height={size * 1.1} viewBox="0 0 200 220" role="img" aria-label="그림자 캐릭터">
       <ellipse cx="100" cy="210" rx="44" ry="6" fill="#3b302a" opacity="0.15" />
       <g className="motion-safe:animate-[breathe_4s_ease-in-out_infinite]" style={{ transformOrigin: '100px 208px' }}>
-        {/* 귀 (머리 뒤) */}
-        <g fill={color} stroke="#3b302a" strokeWidth="4" strokeLinejoin="round" strokeLinecap="round">
-          <path d={ear.left} />
-          <path d={ear.right ?? mirror(ear.left)} />
-        </g>
-        {/* 외곽선 층 */}
-        <g fill="#3b302a" stroke="#3b302a" strokeWidth="8" strokeLinejoin="round">
-          {parts.map((d) => (
-            <path key={d} d={d} />
-          ))}
-        </g>
-        {/* 채움 층 */}
-        <g fill={color}>
-          {parts.map((d) => (
-            <path key={d} d={d} />
-          ))}
-        </g>
+        <ShadowFigure {...rest} />
       </g>
       <style>{`@keyframes breathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.012)}}`}</style>
     </svg>
